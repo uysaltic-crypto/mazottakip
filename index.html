@@ -1,0 +1,508 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mazot Takip</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="mazot-style">
+/* Layout: ay seçici + özet şeridi, araç bazlı tablo, altta tarih sıralı yakıt hareketleri.
+   Plaka rozeti ve litre/km oranı bu işin kendi dili. */
+:root{
+  --bg:#F2F5F4; --surface:#FFFFFF; --ink:#14201F; --muted:#586866; --line:#D8E0DE; --soft:#E8EEEC;
+  --accent:#0F5E63; --accent-ink:#FFFFFF; --accent-soft:#DCEDEE;
+  --warn:#9A5B0B; --warn-bg:#FBEBD0; --good:#1B7A48;
+  --plate-bg:#FFFFFF; --plate-fg:#111111; --plate-edge:#2A2A2A; --plate-blue:#1E3A8A;
+  --shadow:0 12px 40px rgba(10,30,30,.18);
+  --font-display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1615; --surface:#172120; --ink:#E6EEEC; --muted:#93A4A1; --line:#2A3836; --soft:#1F2B2A;
+    --accent:#5BBFC4; --accent-ink:#0B1F20; --accent-soft:#1B3436;
+    --warn:#F0A650; --warn-bg:#3A2B12; --good:#58C98A;
+    --shadow:0 12px 40px rgba(0,0,0,.55); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1615; --surface:#172120; --ink:#E6EEEC; --muted:#93A4A1; --line:#2A3836; --soft:#1F2B2A;
+  --accent:#5BBFC4; --accent-ink:#0B1F20; --accent-soft:#1B3436;
+  --warn:#F0A650; --warn-bg:#3A2B12; --good:#58C98A;
+  --shadow:0 12px 40px rgba(0,0,0,.55); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.5 var(--font-body);
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--font-display);margin:0;text-wrap:balance}
+h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:15px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+.top .sub{color:var(--muted);margin-top:2px}
+.months{display:flex;align-items:center;gap:6px}
+.months .label{font:600 15px var(--font-display);min-width:132px;text-align:center;text-transform:capitalize}
+.bar-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:500}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:500;line-height:1.2}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sq{padding:8px 11px}
+.btn[disabled]{opacity:.55;cursor:default}
+.link{background:none;border:0;padding:2px 4px;color:var(--accent);cursor:pointer;font-weight:500}
+.link.danger{color:var(--warn)}
+
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.strip>div{padding:14px 16px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0;min-width:0}
+.strip .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.strip .v{font:600 20px var(--font-display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.strip .u{font-size:12px;color:var(--muted);font-weight:400}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0}
+.panel>header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.dim{color:var(--muted)}
+tr.pick{cursor:pointer}
+tr.pick:hover td{background:var(--soft)}
+tr.on td{background:var(--accent-soft)}
+td.note{white-space:normal;min-width:120px;color:var(--muted)}
+
+.plate{display:inline-flex;align-items:stretch;border:1.5px solid var(--plate-edge);border-radius:4px;overflow:hidden;background:var(--plate-bg);color:var(--plate-fg);font:600 13px/1 var(--font-display);letter-spacing:.05em}
+.plate b{background:var(--plate-blue);color:#fff;font-size:7px;padding:0 4px;display:flex;align-items:flex-end;justify-content:center;font-weight:600;letter-spacing:0}
+.plate span{padding:5px 8px}
+.meter{display:inline-block;vertical-align:middle;width:72px;height:6px;border-radius:3px;background:var(--soft);margin-left:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.flag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn);font-size:11px;font-weight:600}
+.tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:11px;font-weight:500}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.note-box{padding:14px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.empty{padding:40px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.empty p{margin:0;max-width:44ch;color:var(--muted)}
+.foot{color:var(--muted);font-size:12px;max-width:80ch}
+
+.scrim{position:fixed;inset:0;background:rgba(8,16,16,.55);display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px 16px;overflow-y:auto;z-index:20}
+.scrim[hidden]{display:none}
+.dlg{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);width:min(520px,100%);margin-top:6vh;padding:20px;display:flex;flex-direction:column;gap:14px}
+.dlg h2{font-size:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:480px){.grid2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--muted);min-width:0}
+label.f input,label.f select,label.f textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;font-size:14px;color:var(--ink);width:100%;min-width:0}
+label.f textarea{min-height:120px;resize:vertical;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+label.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink)}
+.dlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.err{color:var(--warn);font-size:13px;min-height:1em}
+.hint{color:var(--muted);font-size:12px;margin:0}
+@media (prefers-reduced-motion:no-preference){.btn,.chip{transition:border-color .15s,background .15s}}
+</style>
+
+<div class="wrap" id="app"><p class="note-box">Yükleniyor…</p></div>
+<div class="scrim" id="modal" hidden></div>
+
+<script type="application/json" id="mazot-data">{"vehicles":[{"id":"45-ATE-154","plate":"45 ATE 154","label":"TIR","startKm":511353},{"id":"45-ATU-339","plate":"45 ATU 339","label":"TIR","startKm":485210},{"id":"45-AUH-955","plate":"45 AUH 955","label":"TIR","startKm":381750},{"id":"45-L-0559","plate":"45 L 0559","label":"KIRKAYAK","startKm":646914},{"id":"35-BBR-465","plate":"35 BBR 465","label":"KIRKAYAK","startKm":602631},{"id":"45-L-3730","plate":"45 L 3730","label":"KIRKAYAK","startKm":466573},{"id":"45-ATK-442","plate":"45 ATK 442","label":"KIRKAYAK","startKm":619152},{"id":"45-AUN-386","plate":"45 AUN 386","label":"KIRKAYAK","startKm":776528},{"id":"45-L-3239","plate":"45 L 3239","label":"KIRKAYAK","startKm":850530},{"id":"45-BBF-011","plate":"45 BBF 011","label":"TIR","startKm":762558},{"id":"45-BAY-040","plate":"45 BAY 040","label":"KIRKAYAK","startKm":189648},{"id":"45-AZC-443","plate":"45 AZC 443","label":"KIRKAYAK","startKm":162225},{"id":"45-BBA-347","plate":"45 BBA 347","label":"TIR","startKm":155816}],"fuel":[]}</script>
+<script id="mazot-main">
+(function(){
+"use strict";
+var TR="tr-TR";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(n,d){if(n==null||isNaN(n))return "—";d=d==null?2:d;return n.toLocaleString(TR,{minimumFractionDigits:d,maximumFractionDigits:d})}
+function fmtInt(n){return n==null||isNaN(n)?"—":Math.round(n).toLocaleString(TR)}
+function pad(n){return String(n).padStart(2,"0")}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function dTR(iso){var p=iso.split("-");return p[2]+"."+p[1]+"."+p[0]}
+function monthLabel(k){var p=k.split("-").map(Number);return new Date(p[0],p[1]-1,1).toLocaleDateString(TR,{month:"long",year:"numeric"})}
+function shift(k,n){var p=k.split("-").map(Number);var d=new Date(p[0],p[1]-1+n,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)}
+function num(s){
+  s=String(s==null?"":s).trim().replace(/\s|₺|TL/gi,"");
+  if(!s)return null;
+  if(s.indexOf(",")>-1&&s.indexOf(".")>-1)s=s.replace(/\./g,"").replace(",",".");
+  else if(s.indexOf(",")>-1)s=s.replace(",",".");
+  else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,"");
+  var n=Number(s);return isFinite(n)?n:NaN;
+}
+function normPlate(s){
+  s=String(s||"").toLocaleUpperCase("en-US").replace(/\s+/g," ").trim();
+  var m=s.replace(/ /g,"").match(/^(\d{2})([A-Z]{1,3})(\d{2,4})$/);
+  return m?m[1]+" "+m[2]+" "+m[3]:s;
+}
+function plateId(p){return p.replace(/[^A-Za-z0-9]+/g,"-")}
+function parseDate(s){
+  s=String(s||"").trim();var m;
+  if((m=s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/)))return m[3]+"-"+pad(+m[2])+"-"+pad(+m[1]);
+  if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})/)))return m[1]+"-"+m[2]+"-"+m[3];
+  return null;
+}
+function plateHtml(p){return '<span class="plate"><b>TR</b><span>'+esc(p)+'</span></span>'}
+
+var app=document.getElementById("app"),modalRoot=document.getElementById("modal");
+var S={vehicles:[],fuel:[],vOk:false,fOk:false,slow:false,err:null,msg:null,canEdit:false,caps:false,month:null,filter:null,confirmDel:null,art:null,dl:null,C:null};
+
+/* ---------- hesaplama ---------- */
+function compute(){
+  var by={},v,i;
+  S.vehicles.forEach(function(x){by[x.plate]={v:x,entries:[]}});
+  S.fuel.forEach(function(f){
+    if(!by[f.plate])by[f.plate]={v:{plate:f.plate,startKm:null},entries:[]};
+    by[f.plate].entries.push(Object.assign({},f));
+  });
+  var plates=Object.keys(by).sort(),months={};
+  plates.forEach(function(pl){
+    var p=by[pl];
+    p.entries.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.createdAt||0)-(b.createdAt||0)});
+    var start=(p.v.startKm==null||isNaN(p.v.startKm))?null:p.v.startKm;
+    var lastKm=start,base=start;
+    p.entries.forEach(function(e){
+      e.yol=null;e.oran=null;e.delta=null;e.high=false;
+      months[e.date.slice(0,7)]=1;
+      if(e.km!=null){
+        if(lastKm!=null&&e.km>lastKm)e.delta=e.km-lastKm;
+        if(!e.partial){
+          if(base!=null&&e.km>base){e.yol=e.km-base;if(e.litre>0)e.oran=e.litre/e.yol}
+          base=e.km;
+        }
+        if(lastKm==null||e.km>lastKm)lastKm=e.km;
+      }
+    });
+    var os=p.entries.filter(function(e){return e.oran!=null});
+    if(os.length>=3){
+      var mean=os.reduce(function(a,e){return a+e.oran},0)/os.length;
+      os.forEach(function(e){e.high=e.oran>mean*1.15});
+    }
+  });
+  return {by:by,plates:plates,months:Object.keys(months).sort()};
+}
+function stats(entries){
+  var s={tl:0,litre:0,km:null,count:0,oran:null,tlPerL:null},os=[],tlE=0,lE=0;
+  entries.forEach(function(e){
+    s.tl+=e.tl||0;s.litre+=e.litre||0;
+    if(e.delta!=null)s.km=(s.km||0)+e.delta;
+    if(!e.partial)s.count++;
+    if(e.oran!=null)os.push(e.oran);
+    if(e.tl&&e.litre){tlE+=e.tl;lE+=e.litre}
+  });
+  if(os.length)s.oran=os.reduce(function(a,b){return a+b},0)/os.length;
+  if(lE>0)s.tlPerL=tlE/lE;
+  s.orans=os;
+  return s;
+}
+
+/* ---------- çizim ---------- */
+function head(){
+  var m=S.month||ymd(new Date()).slice(0,7);
+  var acts="";
+  if(S.canEdit){
+    acts='<button class="btn primary" data-act="add-fuel">+ Yakıt ekle</button>'+
+         '<button class="btn" data-act="bulk">Toplu ekle</button>'+
+         '<button class="btn" data-act="add-vehicle">Araç ekle</button>'+
+         (S.dl?'<button class="btn" data-act="backup">Yedeği indir</button>':'');
+  }else if(S.caps){
+    acts='<span class="badge">Salt okunur izleme</span>';
+  }
+  return '<div class="top"><div><h1>Mazot Takip</h1><div class="sub">Araç bazlı yakıt alımı ve litre/km oranı</div></div>'+
+    '<div class="months"><button class="btn sq" data-act="prev" aria-label="Önceki ay">‹</button><span class="label">'+esc(monthLabel(m))+'</span><button class="btn sq" data-act="next" aria-label="Sonraki ay">›</button></div></div>'+
+    '<div class="bar-actions">'+acts+'</div>';
+}
+function strip(st){
+  function c(k,v,u){return '<div><span class="k">'+k+'</span><span class="v">'+v+(u?' <span class="u">'+u+'</span>':'')+'</span></div>'}
+  return '<section class="strip" aria-label="Ay özeti">'+
+    c("Toplam tutar",fmt(st.tl),"₺")+c("Toplam litre",fmt(st.litre),"L")+c("Yol",fmtInt(st.km),"km")+
+    c("Yakıt alım sayısı",fmtInt(st.count),"")+c("Ort. oran",fmt(st.oran,3),"L/km")+c("Ort. litre fiyatı",fmt(st.tlPerL),"₺/L")+'</section>';
+}
+function vehicleTable(C,rowsByPlate){
+  var maxO=0;
+  C.plates.forEach(function(pl){var o=rowsByPlate[pl].s.oran;if(o&&o>maxO)maxO=o});
+  var h='<section class="panel"><header><h2>Araçlar</h2><span class="hint">Satıra tıklayınca aşağıdaki hareketler o araca göre süzülür.</span></header><div class="tablewrap"><table><thead><tr><th>Araç</th><th class="n">Alım</th><th class="n">Tutar (₺)</th><th class="n">Litre</th><th class="n">Yol (km)</th><th class="n">Ort. oran (L/km)</th>'+(S.canEdit?'<th></th>':'')+'</tr></thead><tbody>';
+  C.plates.forEach(function(pl){
+    var r=rowsByPlate[pl],s=r.s,has=r.entries.length>0;
+    var w=(s.oran&&maxO)?Math.round(s.oran/maxO*100):0;
+    h+='<tr class="pick'+(S.filter===pl?' on':'')+'" data-act="filter" data-id="'+esc(pl)+'"><td>'+plateHtml(pl)+'</td>'+
+      '<td class="n'+(has?'':' dim')+'">'+(has?fmtInt(s.count):'—')+'</td>'+
+      '<td class="n'+(has?'':' dim')+'">'+(has?fmt(s.tl):'—')+'</td>'+
+      '<td class="n'+(has?'':' dim')+'">'+(has?fmt(s.litre):'—')+'</td>'+
+      '<td class="n'+(s.km!=null?'':' dim')+'">'+fmtInt(s.km)+'</td>'+
+      '<td class="n'+(s.oran!=null?'':' dim')+'">'+fmt(s.oran,3)+(s.oran!=null?'<span class="meter" aria-hidden="true"><i style="width:'+w+'%"></i></span>':'')+'</td>'+
+      (S.canEdit?'<td class="n"><button class="link" data-act="edit-vehicle" data-id="'+esc(pl)+'">Düzenle</button></td>':'')+'</tr>';
+  });
+  return h+'</tbody></table></div></section>';
+}
+function movementTable(C,rows){
+  var list=rows.filter(function(e){return !S.filter||e.plate===S.filter}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.createdAt||0)-(a.createdAt||0)});
+  var chips='<div class="chips"><button class="chip'+(S.filter?'':' on')+'" data-act="filter" data-id="">Tümü</button>';
+  C.plates.forEach(function(pl){chips+='<button class="chip'+(S.filter===pl?' on':'')+'" data-act="filter" data-id="'+esc(pl)+'">'+esc(pl)+'</button>'});
+  chips+='</div>';
+  var h='<section class="panel"><header><h2>Yakıt hareketleri</h2>'+chips+'</header><div class="tablewrap"><table><thead><tr><th>Tarih</th><th>Araç</th><th class="n">Tutar (₺)</th><th class="n">Litre</th><th class="n">₺/L</th><th class="n">Son km</th><th class="n">Yol (km)</th><th class="n">Oran (L/km)</th><th>Not</th>'+(S.canEdit?'<th></th>':'')+'</tr></thead><tbody>';
+  if(!list.length)h+='<tr><td colspan="'+(S.canEdit?10:9)+'" class="dim">Bu ay için kayıt yok.</td></tr>';
+  list.forEach(function(e){
+    var tpl=(e.tl&&e.litre)?e.tl/e.litre:null;
+    var oranCell=e.partial?'<span class="tag">ara alım</span>':(fmt(e.oran,3)+(e.high?'<span class="flag">yüksek</span>':''));
+    var act="";
+    if(S.canEdit){
+      act=S.confirmDel===e.id
+        ?'<td class="n">Silinsin mi? <button class="link danger" data-act="del-yes" data-id="'+esc(e.id)+'">Evet</button><button class="link" data-act="del-no">Hayır</button></td>'
+        :'<td class="n"><button class="link" data-act="edit-fuel" data-id="'+esc(e.id)+'">Düzenle</button><button class="link danger" data-act="del-fuel" data-id="'+esc(e.id)+'">Sil</button></td>';
+    }
+    h+='<tr><td>'+dTR(e.date)+'</td><td>'+plateHtml(e.plate)+'</td><td class="n">'+fmt(e.tl)+'</td><td class="n">'+fmt(e.litre)+'</td><td class="n">'+fmt(tpl)+'</td><td class="n">'+fmtInt(e.km)+'</td><td class="n">'+fmtInt(e.yol)+'</td><td class="n">'+oranCell+'</td><td class="note">'+esc(e.note||"")+'</td>'+act+'</tr>';
+  });
+  return h+'</tbody></table></div></section>';
+}
+function render(){
+  var C=S.C=compute(),ready=S.vOk&&S.fOk;
+  if(!S.month&&ready){
+    var now=ymd(new Date()).slice(0,7);
+    S.month=(C.months.indexOf(now)>-1||!C.months.length)?now:C.months[C.months.length-1];
+  }
+  var h=head();
+  if(S.msg)h+='<p class="note-box">'+esc(S.msg)+'</p>';
+  if(S.err){
+    h+='<p class="note-box">'+esc(S.err)+'</p>';
+  }else if(!ready){
+    h+='<p class="note-box">Veriler yükleniyor…'+(S.slow?' Veri deposuna şu an ulaşılamıyor; bağlantı gelince kendiliğinden güncellenir.':'')+'</p>';
+  }else if(!C.plates.length){
+    h+='<section class="panel empty"><h2>Henüz kayıt yok</h2><p>'+(S.canEdit?'Önce ilk aracı ekleyin, sonra yakıt alımlarını girin. Excel\'deki satırları da "Toplu ekle" ile yapıştırabilirsiniz.':'Bu sayfaya henüz araç ya da yakıt kaydı girilmemiş.')+'</p>'+(S.canEdit?'<button class="btn primary" data-act="add-vehicle">Araç ekle</button>':'')+'</section>';
+  }else{
+    var rowsByPlate={},all=[];
+    C.plates.forEach(function(pl){
+      var es=C.by[pl].entries.filter(function(e){return e.date.slice(0,7)===S.month});
+      rowsByPlate[pl]={entries:es,s:stats(es)};all=all.concat(es);
+    });
+    h+=strip(stats(all))+vehicleTable(C,rowsByPlate)+movementTable(C,all)+
+      '<p class="foot">Oran, alınan litrenin önceki alımdan bu yana yapılan km\'ye bölünmesidir (L/km). Ara alım olarak işaretlenen küçük dolumlar orana ve alım sayısına katılmaz, tutar ve litre toplamlarına katılır. Aylık oran, o ayki alım oranlarının ortalamasıdır. “Yüksek” etiketi, aracın kendi ortalamasının %15 üstündeki alımları gösterir.</p>';
+  }
+  app.innerHTML=h;
+}
+
+/* ---------- modal ---------- */
+function openModal(html){modalRoot.innerHTML='<div class="dlg" role="dialog" aria-modal="true">'+html+'</div>';modalRoot.hidden=false;var f=modalRoot.querySelector("input:not([readonly]),select,textarea");if(f)f.focus()}
+function closeModal(){modalRoot.hidden=true;modalRoot.innerHTML=""}
+function $(id){return document.getElementById(id)}
+function today(){return ymd(new Date())}
+
+function openFuel(e){
+  var plates=(S.C&&S.C.plates)||[];
+  if(!plates.length){openVehicle();return}
+  var sel=e?e.plate:(S.filter||plates[0]);
+  var opts=plates.map(function(p){return '<option'+(p===sel?' selected':'')+'>'+esc(p)+'</option>'}).join("");
+  openModal('<h2>'+(e?'Yakıt kaydını düzenle':'Yakıt ekle')+'</h2>'+
+   '<form id="fuelForm" data-id="'+esc(e?e.id:"")+'" style="display:flex;flex-direction:column;gap:12px" novalidate>'+
+   '<div class="grid2"><label class="f">Tarih<input id="f-date" type="date" value="'+esc(e?e.date:today())+'" required></label>'+
+   '<label class="f">Plaka<select id="f-plate">'+opts+'</select></label></div>'+
+   '<div class="grid2"><label class="f">Tutar (₺)<input id="f-tl" inputmode="decimal" value="'+(e&&e.tl!=null?esc(String(e.tl).replace(".",",")):"")+'" placeholder="42574,87"></label>'+
+   '<label class="f">Litre<input id="f-litre" inputmode="decimal" value="'+(e?esc(String(e.litre).replace(".",",")):"")+'" placeholder="457,39" required></label></div>'+
+   '<label class="f">Son km (sayaç)<input id="f-km" inputmode="numeric" value="'+(e&&e.km!=null?esc(e.km):"")+'" placeholder="467800"></label>'+
+   '<label class="chk"><input id="f-partial" type="checkbox"'+(e&&e.partial?' checked':'')+'><span>Ara / küçük alım. Orana ve alım sayısına katılmasın.</span></label>'+
+   '<label class="f">Not<input id="f-note" value="'+esc(e?e.note||"":"")+'" maxlength="200"></label>'+
+   '<div class="err" id="f-err" role="alert"></div>'+
+   '<div class="row"><button type="button" class="btn" data-act="close">Vazgeç</button><button class="btn primary" type="submit" id="f-save">Kaydet</button></div></form>');
+}
+function openVehicle(pl){
+  var v=pl?S.vehicles.filter(function(x){return x.plate===pl})[0]:null;
+  openModal('<h2>'+(v?'Aracı düzenle':'Araç ekle')+'</h2>'+
+   '<form id="vehForm" style="display:flex;flex-direction:column;gap:12px" novalidate>'+
+   '<label class="f">Plaka<input id="v-plate" value="'+esc(v?v.plate:"")+'" placeholder="45 ATK 442"'+(v?' readonly':'')+' required></label>'+
+   '<label class="f">Açıklama (isteğe bağlı)<input id="v-label" value="'+esc(v?v.label||"":"")+'" maxlength="80" placeholder="Çekici, kamyonet…"></label>'+
+   '<label class="f">Başlangıç km<input id="v-km" inputmode="numeric" value="'+(v&&v.startKm!=null?esc(v.startKm):"")+'" placeholder="Önceki ayın son km\'si"></label>'+
+   '<p class="hint">İlk alımın oranı bu km\'den hesaplanır. Bilmiyorsanız boş bırakın, ilk alım sadece km referansı olur.</p>'+
+   '<div class="err" id="v-err" role="alert"></div>'+
+   '<div class="row"><button type="button" class="btn" data-act="close">Vazgeç</button><button class="btn primary" type="submit" id="v-save">Kaydet</button></div></form>');
+}
+function parseBulk(text){
+  var rows=[],bad=[];
+  text.split(/\r?\n/).forEach(function(ln,i){
+    if(!ln.trim())return;
+    var c=ln.split(/\t|;/).map(function(s){return s.trim()});
+    if(/tarih/i.test(c[0]))return;
+    var date=parseDate(c[0]),plate=normPlate(c[1]),tl=num(c[2]),litre=num(c[3]),km=c[4]?num(c[4]):null;
+    if(!date||!plate||tl===null&&false||isNaN(tl)||litre==null||isNaN(litre)||litre<=0||(km!=null&&isNaN(km)))bad.push(i+1);
+    else rows.push({date:date,plate:plate,tl:tl,litre:litre,km:km});
+  });
+  return {rows:rows,bad:bad};
+}
+function openBulk(){
+  openModal('<h2>Toplu ekle</h2><form id="bulkForm" style="display:flex;flex-direction:column;gap:12px" novalidate>'+
+   '<p class="hint">Excel\'den satırları kopyalayıp yapıştırın. Sütun sırası: Tarih, Plaka, Tutar (₺), Litre, Son km. Tarih 02.12.2026 biçiminde olabilir. Son km boş bırakılabilir.</p>'+
+   '<label class="f">Satırlar<textarea id="b-text" placeholder="02.12.2026&#9;45 ATK 442&#9;23870,63&#9;265,81&#9;620154"></textarea></label>'+
+   '<div class="hint" id="b-info"></div><div class="err" id="b-err" role="alert"></div>'+
+   '<div class="row"><button type="button" class="btn" data-act="close">Vazgeç</button><button class="btn primary" type="submit" id="b-save" disabled>İçe aktar</button></div></form>');
+}
+
+/* ---------- veri yazma ---------- */
+/* Veriler sayfanın içinde (mazot-data) durur. Her değişiklikte sayfa bütün olarak yeniden yayınlanır. */
+var RESET='*:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}'.slice(1);
+var FONTS="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap";
+function errText(e){
+  if(e&&e.code==="conflict")return "Sayfa başka bir yerden değişmiş ve yenilendi. Değişikliği yeniden girin.";
+  if(e&&(e.code==="not_granted"||e.code==="not_writer"))return "Bu sayfayı değiştirme yetkiniz yok.";
+  return (e&&e.message)?e.message:"Kaydedilemedi, biraz sonra tekrar deneyin.";
+}
+function newId(){return "f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function buildDoc(){
+  var data=JSON.stringify({vehicles:S.vehicles,fuel:S.fuel}).replace(/</g,"\\u003c");
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+RESET+'</style></head><body>\n'+
+    '<title>Mazot Takip</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'+
+    '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'+
+    '<link rel="stylesheet" href="'+FONTS+'">\n'+
+    '<style id="mazot-style">'+$("mazot-style").textContent+'</style>\n\n'+
+    '<div class="wrap" id="app"><p class="note-box">Yükleniyor…</p></div>\n<div class="scrim" id="modal" hidden></div>\n\n'+
+    '<script type="application/json" id="mazot-data">'+data+'<\/script>\n'+
+    '<script id="mazot-main">'+$("mazot-main").textContent+'<\/script>\n\n</body></html>';
+}
+async function commit(mutate){
+  var snap=JSON.stringify([S.vehicles,S.fuel]);
+  try{
+    if(!S.art)throw {code:"not_granted"};
+    mutate();
+    await S.art.publish(buildDoc());
+    return null;
+  }catch(e){
+    var o=JSON.parse(snap);S.vehicles=o[0];S.fuel=o[1];
+    return errText(e);
+  }
+}
+async function saveFuel(form){
+  var id=form.dataset.id,err=$("f-err"),btn=$("f-save");
+  var date=$("f-date").value,plate=$("f-plate").value,tl=num($("f-tl").value),litre=num($("f-litre").value),km=num($("f-km").value);
+  if(!date){err.textContent="Tarih seçin.";return}
+  if(litre==null||isNaN(litre)||litre<=0){err.textContent="Litre için sıfırdan büyük bir sayı girin.";return}
+  if(tl!=null&&isNaN(tl)){err.textContent="Tutar sayı olmalı.";return}
+  if(km!=null&&isNaN(km)){err.textContent="Km sayı olmalı.";return}
+  var old=id?S.fuel.filter(function(f){return f.id===id})[0]:null;
+  var data={plate:plate,date:date,tl:tl,litre:litre,km:km,partial:$("f-partial").checked,note:$("f-note").value.trim(),createdAt:old&&old.createdAt?old.createdAt:Date.now()};
+  btn.disabled=true;err.textContent="Kaydediliyor…";
+  var bad=await commit(function(){
+    if(old){var i=S.fuel.indexOf(old);data.id=id;S.fuel[i]=data}
+    else{data.id=newId();S.fuel.push(data)}
+  });
+  if(bad){err.textContent=bad;btn.disabled=false;return}
+  S.filter=S.filter&&S.filter!==plate?plate:S.filter;
+  S.month=date.slice(0,7);
+  closeModal();render();
+}
+async function saveVehicle(){
+  var err=$("v-err"),btn=$("v-save");
+  var plate=normPlate($("v-plate").value),km=num($("v-km").value);
+  if(!plate){err.textContent="Plaka girin.";return}
+  if(km!=null&&isNaN(km)){err.textContent="Başlangıç km sayı olmalı.";return}
+  var exists=S.vehicles.filter(function(v){return v.plate===plate})[0];
+  if(exists&&!$("v-plate").readOnly){err.textContent="Bu plaka zaten kayıtlı.";return}
+  btn.disabled=true;err.textContent="Kaydediliyor…";
+  var rec={id:plateId(plate),plate:plate,label:$("v-label").value.trim(),startKm:km};
+  var bad=await commit(function(){
+    if(exists)S.vehicles[S.vehicles.indexOf(exists)]=rec;else S.vehicles.push(rec);
+  });
+  if(bad){err.textContent=bad;btn.disabled=false;return}
+  closeModal();render();
+}
+async function runBulk(){
+  var err=$("b-err"),btn=$("b-save"),info=$("b-info");
+  var r=parseBulk($("b-text").value);
+  if(!r.rows.length)return;
+  btn.disabled=true;err.textContent="";info.textContent=r.rows.length+" satır kaydediliyor…";
+  var base=Date.now();
+  var bad=await commit(function(){
+    var known={};S.vehicles.forEach(function(v){known[v.plate]=1});
+    r.rows.forEach(function(x){
+      if(!known[x.plate]){known[x.plate]=1;S.vehicles.push({id:plateId(x.plate),plate:x.plate,label:"",startKm:null})}
+    });
+    r.rows.forEach(function(x,j){
+      S.fuel.push({id:newId(),plate:x.plate,date:x.date,tl:x.tl,litre:x.litre,km:x.km,partial:false,note:"",createdAt:base+j});
+    });
+  });
+  if(bad){err.textContent=bad;info.textContent="";btn.disabled=false;return}
+  var months=r.rows.map(function(x){return x.date}).sort();
+  S.month=months[months.length-1].slice(0,7);
+  closeModal();render();
+}
+async function delFuel(id){
+  var bad=await commit(function(){S.fuel=S.fuel.filter(function(f){return f.id!==id})});
+  S.msg=bad;S.confirmDel=null;render();
+}
+
+async function backup(){
+  if(!S.dl)return;
+  var name="Mazot Takip yedek "+ymd(new Date())+".html";
+  try{
+    await S.dl.save({filename:name,data:buildDoc()});
+    S.msg="Yedek dosyası kaydedildi. Drive'a yükleyebilirsiniz.";
+  }catch(e){
+    var c=e&&e.code;
+    if(c==="declined")S.msg="İndirme iptal edildi.";
+    else if(c==="host_unavailable"||c==="unavailable"||c==="not_granted"||c==="capability_disabled")S.msg="Bu görünümde dosya indirilemiyor. Sayfayı bir tarayıcıda ya da bilgisayarda açın.";
+    else if(c==="rate_limited")S.msg="Bir indirme penceresi zaten açık. Biraz bekleyip tekrar deneyin.";
+    else S.msg="Yedek indirilemedi, biraz sonra tekrar deneyin.";
+  }
+  render();
+  setTimeout(function(){S.msg=null;render()},8000);
+}
+
+/* ---------- olaylar ---------- */
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest("[data-act]");
+  if(!t){if(ev.target===modalRoot)closeModal();return}
+  var a=t.dataset.act,id=t.dataset.id;
+  if(a==="prev"){S.month=shift(S.month||ymd(new Date()).slice(0,7),-1);S.confirmDel=null;render()}
+  else if(a==="next"){S.month=shift(S.month||ymd(new Date()).slice(0,7),1);S.confirmDel=null;render()}
+  else if(a==="filter"){S.filter=(id&&S.filter!==id)?id:null;render()}
+  else if(a==="add-fuel"&&S.canEdit)openFuel(null);
+  else if(a==="edit-fuel"&&S.canEdit){var e=S.fuel.filter(function(f){return f.id===id})[0];if(e)openFuel(e)}
+  else if(a==="del-fuel"&&S.canEdit){S.confirmDel=id;render()}
+  else if(a==="del-no"){S.confirmDel=null;render()}
+  else if(a==="del-yes"&&S.canEdit)delFuel(id);
+  else if(a==="add-vehicle"&&S.canEdit)openVehicle(null);
+  else if(a==="edit-vehicle"&&S.canEdit){ev.stopPropagation();openVehicle(id)}
+  else if(a==="bulk"&&S.canEdit)openBulk();
+  else if(a==="backup"&&S.canEdit)backup();
+  else if(a==="close")closeModal();
+});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!modalRoot.hidden)closeModal()});
+modalRoot.addEventListener("submit",function(ev){
+  ev.preventDefault();var f=ev.target;
+  if(f.id==="fuelForm")saveFuel(f);else if(f.id==="vehForm")saveVehicle();else if(f.id==="bulkForm")runBulk();
+});
+modalRoot.addEventListener("input",function(ev){
+  if(ev.target.id!=="b-text")return;
+  var r=parseBulk(ev.target.value);
+  $("b-info").textContent=r.rows.length?(r.rows.length+" satır hazır"+(r.bad.length?", "+r.bad.length+" satır okunamadı (satır "+r.bad.slice(0,6).join(", ")+(r.bad.length>6?"…":"")+")":"")+"."):(r.bad.length?"Hiçbir satır okunamadı. Sütun sırasını kontrol edin.":"");
+  $("b-save").disabled=!r.rows.length;
+});
+
+/* ---------- başlangıç ---------- */
+function boot(){
+  try{
+    var d=JSON.parse($("mazot-data").textContent);
+    S.vehicles=Array.isArray(d.vehicles)?d.vehicles:[];
+    S.fuel=Array.isArray(d.fuel)?d.fuel:[];
+  }catch(e){S.err="Veriler okunamadı."}
+  S.vOk=true;S.fOk=true;render();
+}
+async function init(){
+  boot();
+  var use=window.claude&&window.claude.use;
+  if(use){
+    var art=null,user=null;
+    try{art=await use("artifact")}catch(e){}
+    try{user=await use("user")}catch(e){}
+    if(art&&user){try{S.canEdit=!!(await user.canEdit())}catch(e){S.canEdit=false}}
+    S.art=S.canEdit?art:null;
+    if(!S.art)S.canEdit=false;
+    if(S.canEdit){try{S.dl=await use("downloads")}catch(e){S.dl=null}}
+  }
+  S.caps=true;render();
+}
+init();
+})();
+</script>
+
+</body></html>
