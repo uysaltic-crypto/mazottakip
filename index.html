@@ -107,6 +107,8 @@ label.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(-
 .dlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .err{color:var(--warn);font-size:13px;min-height:1em}
 .hint{color:var(--muted);font-size:12px;margin:0}
+.fdt{display:flex;gap:6px}
+label.f .fdt input{width:64px;flex:none;text-align:center;padding-left:4px;padding-right:4px}
 .dlg.wide{width:min(760px,100%)}
 table.bulk{min-width:620px}
 .bulk th,.bulk td{padding:4px 6px;border-bottom:0}
@@ -300,21 +302,42 @@ function $(id){return document.getElementById(id)}
 function today(){return ymd(new Date())}
 
 function openFuel(e){
-  var plates=(S.C&&S.C.plates)||[];
-  if(!plates.length){openVehicle();return}
-  var sel=e?e.plate:(S.filter||plates[0]);
-  var opts=plates.map(function(p){return '<option'+(p===sel?' selected':'')+'>'+esc(p)+'</option>'}).join("");
+  if(!S.vehicles.length&&!(S.C&&S.C.plates.length)){openVehicle();return}
+  var sel=e?e.plate:(S.filter||"");
+  var dl=((S.C&&S.C.plates)||[]).map(function(p){return '<option value="'+esc(p)+'">'}).join("");
+  var dd=e?e.date:today();
+  var tlS=e&&e.tl!=null?String(e.tl).replace(".",","):"";
+  var prS=e&&e.tl&&e.litre?String(Math.round(e.tl/e.litre*10000)/10000).replace(".",","):"";
   openModal('<h2>'+(e?'Yakıt kaydını düzenle':'Yakıt ekle')+'</h2>'+
-   '<form id="fuelForm" data-id="'+esc(e?e.id:"")+'" style="display:flex;flex-direction:column;gap:12px" novalidate>'+
-   '<div class="grid2"><label class="f">Tarih<input id="f-date" type="date" value="'+esc(e?e.date:today())+'" required></label>'+
-   '<label class="f">Plaka<select id="f-plate">'+opts+'</select></label></div>'+
-   '<div class="grid2"><label class="f">Tutar (₺)<input id="f-tl" inputmode="decimal" value="'+(e&&e.tl!=null?esc(String(e.tl).replace(".",",")):"")+'" placeholder="42574,87"></label>'+
-   '<label class="f">Litre<input id="f-litre" inputmode="decimal" value="'+(e?esc(String(e.litre).replace(".",",")):"")+'" placeholder="457,39" required></label></div>'+
-   '<label class="f">Son km (sayaç)<input id="f-km" inputmode="numeric" value="'+(e&&e.km!=null?esc(e.km):"")+'" placeholder="467800"></label>'+
+   '<form id="fuelForm" data-id="'+esc(e?e.id:"")+'" data-otl="'+esc(e?tlS:"")+'" data-opr="'+esc(e?prS:"")+'" data-ol="'+esc(e?e.litre:"")+'" style="display:flex;flex-direction:column;gap:12px" novalidate>'+
+   '<div class="grid2"><label class="f">Tarih<div class="fdt">'+
+   '<input class="fd" id="f-d" inputmode="numeric" maxlength="2" placeholder="Gün" autocomplete="off" aria-label="Gün" value="'+esc(dd.slice(8,10))+'">'+
+   '<input class="fd" id="f-m" inputmode="numeric" maxlength="2" placeholder="Ay" autocomplete="off" aria-label="Ay" value="'+esc(dd.slice(5,7))+'">'+
+   '<input class="fd" id="f-y" inputmode="numeric" maxlength="2" placeholder="Yıl" autocomplete="off" aria-label="Yıl (2 hane)" value="'+esc(dd.slice(2,4))+'"></div></label>'+
+   '<label class="f">Plaka<input id="f-plate" list="f-plates" placeholder="Plaka" autocomplete="off" value="'+esc(sel)+'"></label></div>'+
+   '<datalist id="f-plates">'+dl+'</datalist>'+
+   '<div class="grid2"><label class="f">Tutar (₺)<input id="f-tl" inputmode="decimal" value="'+esc(tlS)+'" placeholder="Tutar" autocomplete="off"></label>'+
+   '<label class="f">Litre fiyatı (₺)<input id="f-pr" inputmode="decimal" value="'+esc(prS)+'" placeholder="Litre fiyatı" autocomplete="off"></label></div>'+
+   '<div class="hint" id="f-lit"></div>'+
+   '<label class="f">Son km (sayaç)<input id="f-km" inputmode="numeric" value="'+(e&&e.km!=null?esc(e.km):"")+'" placeholder="Son km" autocomplete="off"></label>'+
    '<label class="chk"><input id="f-partial" type="checkbox"'+(e&&e.partial?' checked':'')+'><span>Ara / küçük alım. Orana ve alım sayısına katılmasın.</span></label>'+
    '<label class="f">Not<input id="f-note" value="'+esc(e?e.note||"":"")+'" maxlength="200"></label>'+
+   '<p class="hint">Enter\'a basınca yandaki kutuya geçilir. Plakanın bir kısmını yazıp Enter\'a basarsanız kayıtlı araç gelir. Litre, tutar litre fiyatına bölünerek hesaplanır.</p>'+
    '<div class="err" id="f-err" role="alert"></div>'+
    '<div class="row"><button type="button" class="btn" data-act="close">Vazgeç</button><button class="btn primary" type="submit" id="f-save">Kaydet</button></div></form>');
+  fuelLit();
+  var f0=$("f-d");if(f0&&f0.select)f0.select();
+}
+function fuelLit(){
+  var f=$("fuelForm"),el=$("f-lit");if(!f||!el)return;
+  var tl=num($("f-tl").value),pr=num($("f-pr").value);
+  if(f.dataset.ol&&$("f-tl").value===f.dataset.otl&&$("f-pr").value===f.dataset.opr){el.textContent="Litre: "+fmt(Number(f.dataset.ol))+" L";return}
+  el.textContent=(tl>0&&pr>0)?"Litre: "+fmt(Math.round(tl/pr*100)/100)+" L":"";
+}
+function fuelNext(t){
+  var all=[].slice.call(modalRoot.querySelectorAll("#fuelForm input"));
+  var n=all[all.indexOf(t)+1];
+  if(n){n.focus();if(n.select&&n.type!=="checkbox")n.select()}
 }
 function openVehicle(pl){
   var v=pl?S.vehicles.filter(function(x){return x.plate===pl})[0]:null;
@@ -348,7 +371,7 @@ function bulkRow(){
    '</div></td>'+
    '<td style="min-width:128px"><input class="bc" data-f="3" list="b-plates" placeholder="Plaka" autocomplete="off" aria-label="Plaka"></td>'+
    '<td><input class="bc" data-f="4" inputmode="decimal" placeholder="Tutar" autocomplete="off" aria-label="Tutar (₺)"></td>'+
-   '<td><input class="bc" data-f="5" inputmode="decimal" placeholder="Litre" autocomplete="off" aria-label="Litre"></td>'+
+   '<td><input class="bc" data-f="5" inputmode="decimal" placeholder="Litre fiyatı" autocomplete="off" aria-label="Litre fiyatı (₺)"></td>'+
    '<td><input class="bc" data-f="6" inputmode="numeric" placeholder="Son km" autocomplete="off" aria-label="Son km"></td></tr>';
 }
 function plKey(s){return String(s||"").toLocaleUpperCase("en-US").replace(/\s+/g,"")}
@@ -379,7 +402,9 @@ function bulkRead(){
     if(!empty){
       var ds=bulkDate(v);
       if(ds&&plateOk(v[3])){
-        var r=parseBulk([ds,v[3],v[4],v[5],v[6]].join("\t"));
+        var tl0=num(v[4]),pr0=num(v[5]);
+        var lit=(tl0!=null&&!isNaN(tl0)&&pr0!=null&&!isNaN(pr0)&&pr0>0)?String(Math.round(tl0/pr0*100)/100).replace(".",","):"";
+        var r=parseBulk([ds,v[3],v[4],lit,v[6]].join("\t"));
         ok=r.rows.length===1;
         if(ok)rows.push(r.rows[0]);
       }
@@ -404,8 +429,8 @@ function openBulk(){
   var rows="";for(var i=0;i<8;i++)rows+=bulkRow();
   var dl=S.vehicles.map(function(v){return '<option value="'+esc(v.plate)+'">'}).join("");
   openModal('<h2>Toplu ekle</h2><form id="bulkForm" style="display:flex;flex-direction:column;gap:12px" novalidate>'+
-   '<p class="hint">Tarihi gün, ay ve yıl olarak ayrı kutulara yazın, yılı 2 hane girin (26). Enter\'a basınca girdiğiniz değer yerleşir ve sonraki kutuya geçilir. Plakanın bir kısmını yazıp Enter\'a basarsanız kayıtlı araç gelir. Excel\'den kopyaladığınız satırları ilk kutuya da yapıştırabilirsiniz.</p>'+
-   '<div class="tablewrap"><table class="bulk"><thead><tr><th>Tarih</th><th>Plaka</th><th>Tutar (₺)</th><th>Litre</th><th>Son km</th></tr></thead><tbody id="b-body">'+rows+'</tbody></table></div>'+
+   '<p class="hint">Tarihi gün, ay ve yıl olarak ayrı kutulara yazın, yılı 2 hane girin (26). Enter\'a basınca girdiğiniz değer yerleşir ve sonraki kutuya geçilir. Plakanın bir kısmını yazıp Enter\'a basarsanız kayıtlı araç gelir. Excel\'den kopyaladığınız satırları ilk kutuya da yapıştırabilirsiniz (sütunlar: tarih, plaka, tutar, litre fiyatı, son km). Litre, tutar litre fiyatına bölünerek hesaplanır.</p>'+
+   '<div class="tablewrap"><table class="bulk"><thead><tr><th>Tarih</th><th>Plaka</th><th>Tutar (₺)</th><th>Litre fiyatı (₺)</th><th>Son km</th></tr></thead><tbody id="b-body">'+rows+'</tbody></table></div>'+
    '<datalist id="b-plates">'+dl+'</datalist>'+
    '<div><button type="button" class="btn" data-act="bulk-add">+ Satır ekle</button></div>'+
    '<div class="hint" id="b-info"></div><div class="err" id="b-err" role="alert"></div>'+
@@ -447,15 +472,26 @@ async function commit(mutate){
 }
 async function saveFuel(form){
   var id=form.dataset.id,err=$("f-err"),btn=$("f-save");
-  var date=$("f-date").value,plate=$("f-plate").value,tl=num($("f-tl").value),litre=num($("f-litre").value),km=num($("f-km").value);
-  if(!date){err.textContent="Tarih seçin.";return}
-  if(litre==null||isNaN(litre)||litre<=0){err.textContent="Litre için sıfırdan büyük bir sayı girin.";return}
-  if(tl!=null&&isNaN(tl)){err.textContent="Tutar sayı olmalı.";return}
-  if(km!=null&&isNaN(km)){err.textContent="Km sayı olmalı.";return}
+  var ds=bulkDate([$("f-d").value.trim(),$("f-m").value.trim(),$("f-y").value.trim()]);
+  if(!ds){err.textContent="Tarihi gün, ay ve yıl (2 hane) olarak girin.";return}
+  var date=parseDate(ds);
+  var plate=normPlate($("f-plate").value);
+  var ms=matchPlates($("f-plate").value);
+  if(ms.length===1)plate=ms[0];
+  if(!plate||!plateOk(plate)){err.textContent="Plakayı listeden seçin ya da tam yazın (45 ATK 442).";return}
+  var tl=num($("f-tl").value),pr=num($("f-pr").value),km=num($("f-km").value),litre;
   var old=id?S.fuel.filter(function(f){return f.id===id})[0]:null;
+  if(old&&form.dataset.ol&&$("f-tl").value===form.dataset.otl&&$("f-pr").value===form.dataset.opr)litre=old.litre;
+  else{
+    if(tl==null||isNaN(tl)||tl<=0||pr==null||isNaN(pr)||pr<=0){err.textContent="Tutar ve litre fiyatı için sıfırdan büyük sayılar girin.";return}
+    litre=Math.round(tl/pr*100)/100;
+  }
+  if(litre<=0){err.textContent="Hesaplanan litre sıfırdan büyük olmalı.";return}
+  if(km!=null&&isNaN(km)){err.textContent="Km sayı olmalı.";return}
   var data={plate:plate,date:date,tl:tl,litre:litre,km:km,partial:$("f-partial").checked,note:$("f-note").value.trim(),createdAt:old&&old.createdAt?old.createdAt:Date.now()};
   btn.disabled=true;err.textContent="Kaydediliyor…";
   var bad=await commit(function(){
+    if(!S.vehicles.some(function(v){return v.plate===plate}))S.vehicles.push({id:plateId(plate),plate:plate,label:"",startKm:null});
     if(old){var i=S.fuel.indexOf(old);data.id=id;S.fuel[i]=data}
     else{data.id=newId();S.fuel.push(data)}
   });
@@ -545,11 +581,20 @@ document.addEventListener("click",function(ev){
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!modalRoot.hidden)closeModal()});
 modalRoot.addEventListener("submit",function(ev){
   ev.preventDefault();var f=ev.target;
-  if(f.id==="bulkForm"&&S.hold)return;
+  if((f.id==="bulkForm"||f.id==="fuelForm")&&S.hold)return;
   if(f.id==="fuelForm")saveFuel(f);else if(f.id==="vehForm")saveVehicle();else if(f.id==="bulkForm")runBulk();
 });
 modalRoot.addEventListener("input",function(ev){
   var t=ev.target;
+  if(t.closest&&t.closest("#fuelForm")){
+    if(t.classList.contains("fd")){
+      t.value=t.value.replace(/\D/g,"");
+      var it2=ev.inputType||"";
+      if(t.value.length===2&&it2.indexOf("delete")!==0&&it2!=="insertFromPaste")fuelNext(t);
+    }
+    if(t.id==="f-tl"||t.id==="f-pr")fuelLit();
+    return;
+  }
   if(!t.classList||!t.classList.contains("bc"))return;
   if(t.classList.contains("bd")){
     t.value=t.value.replace(/\D/g,"");
@@ -575,6 +620,20 @@ modalRoot.addEventListener("keydown",function(ev){
     bulkCheck();
     if(m.length>1)$("b-info").textContent="Birden fazla araç eşleşti: "+m.slice(0,5).join(", ")+(m.length>5?"…":"")+". Plakayı tamamlayın.";
     bulkNext(t);
+  },0);
+});
+modalRoot.addEventListener("keydown",function(ev){
+  var t=ev.target;
+  if(ev.key!=="Enter"||ev.isComposing||!t.closest||!t.closest("#fuelForm")||t.tagName!=="INPUT"||t.id==="f-note")return;
+  if(t.id!=="f-plate"){ev.preventDefault();fuelNext(t);return}
+  S.hold=true;
+  setTimeout(function(){
+    S.hold=false;
+    var m=matchPlates(t.value);
+    if(m.length===1)t.value=m[0];
+    else if(!m.length&&t.value.trim())t.value=normPlate(t.value);
+    $("f-err").textContent=m.length>1?"Birden fazla araç eşleşti: "+m.slice(0,5).join(", ")+(m.length>5?"…":"")+". Plakayı tamamlayın.":"";
+    fuelNext(t);
   },0);
 });
 modalRoot.addEventListener("paste",function(ev){
