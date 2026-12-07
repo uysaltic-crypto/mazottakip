@@ -214,14 +214,14 @@ function stats(entries){
 /* ---------- çizim ---------- */
 function head(){
   var m=S.month||ymd(new Date()).slice(0,7);
-  var acts="";
+  var acts="",rep='<button class="btn" data-act="report">PDF rapor</button>';
   if(S.canEdit){
     acts='<button class="btn primary" data-act="add-fuel">+ Yakıt ekle</button>'+
          '<button class="btn" data-act="bulk">Toplu ekle</button>'+
          '<button class="btn" data-act="add-vehicle">Araç ekle</button>'+
-         (S.dl?'<button class="btn" data-act="backup">Yedeği indir</button>':'');
+         rep+(S.dl?'<button class="btn" data-act="backup">Yedeği indir</button>':'');
   }else if(S.caps){
-    acts='<span class="badge">Salt okunur izleme</span>';
+    acts='<span class="badge">Salt okunur izleme</span>'+rep;
   }
   return '<div class="top"><div><h1>Mazot Takip</h1><div class="sub">Araç bazlı yakıt alımı ve litre/km oranı</div></div>'+
     '<div class="months"><button class="btn sq" data-act="prev" aria-label="Önceki ay">‹</button><span class="label">'+esc(monthLabel(m))+'</span><button class="btn sq" data-act="next" aria-label="Sonraki ay">›</button></div></div>'+
@@ -336,17 +336,37 @@ function openFuel(e){
    '<label class="f">Son km (sayaç)<input id="f-km" inputmode="numeric" value="'+(e&&e.km!=null?esc(e.km):"")+'" placeholder="Son km" autocomplete="off"></label>'+
    '<label class="chk"><input id="f-partial" type="checkbox"'+(e&&e.partial?' checked':'')+'><span>Ara / küçük alım. Orana ve alım sayısına katılmasın.</span></label>'+
    '<label class="f">Not<input id="f-note" value="'+esc(e?e.note||"":"")+'" maxlength="200"></label>'+
-   '<p class="hint">Enter\'a basınca yandaki kutuya geçilir. Plakanın bir kısmını yazıp Enter\'a basarsanız kayıtlı araç gelir. Litre, tutar litre fiyatına bölünerek hesaplanır.</p>'+
+   '<p class="hint">Enter\'a basınca yandaki kutuya geçilir. Plakanın bir kısmını yazıp Enter\'a basarsanız kayıtlı araç gelir. Litre, tutar litre fiyatına bölünerek hesaplanır. Birden fazla fiş varsa tutarları + ile toplayın (1000+500); her fişin fiyatını da aynı sırayla + ile yazarsanız litre fişlere göre ayrı hesaplanır (10+5).</p>'+
    '<div class="err" id="f-err" role="alert"></div>'+
    '<div class="row"><button type="button" class="btn" data-act="close">Vazgeç</button><button class="btn primary" type="submit" id="f-save">Kaydet</button></div></form>');
   fuelLit();
   var f0=$("f-d");if(f0&&f0.select)f0.select();
 }
+/* "1000+500+250" gibi toplamlar: birden fazla fiş tek kayıt olarak girilebilir.
+   Tutar ve litre fiyatında aynı sayıda terim varsa her fişin litresi kendi fiyatıyla hesaplanır;
+   fiyat tek terimse toplam tutar o fiyata bölünür. */
+function terms(s){
+  s=String(s==null?"":s);
+  if(!s.trim())return null;
+  var out=[],parts=s.split("+");
+  for(var i=0;i<parts.length;i++){var n=num(parts[i]);if(n==null||isNaN(n)||n<=0)return null;out.push(n)}
+  return out;
+}
+function calcLitre(tlS,prS){
+  var T=terms(tlS),P=terms(prS),i,tl=0,litre=0;
+  if(!T||!P)return null;
+  if(P.length===1){for(i=0;i<T.length;i++)tl+=T[i];litre=tl/P[0]}
+  else if(P.length===T.length){for(i=0;i<T.length;i++){tl+=T[i];litre+=T[i]/P[i]}}
+  else return null;
+  tl=Math.round(tl*100)/100;litre=Math.round(litre*100)/100;
+  return litre>0?{tl:tl,litre:litre}:null;
+}
 function fuelLit(){
   var f=$("fuelForm"),el=$("f-lit");if(!f||!el)return;
   var tl=num($("f-tl").value),pr=num($("f-pr").value);
   if(f.dataset.ol&&$("f-tl").value===f.dataset.otl&&$("f-pr").value===f.dataset.opr){el.textContent="Litre: "+fmt(Number(f.dataset.ol))+" L";return}
-  el.textContent=(tl>0&&pr>0)?"Litre: "+fmt(Math.round(tl/pr*100)/100)+" L":"";
+  var cc=calcLitre($("f-tl").value,$("f-pr").value);
+  el.textContent=cc?"Litre: "+fmt(cc.litre)+" L"+(/\+/.test($("f-tl").value+$("f-pr").value)?" · Toplam tutar: "+fmt(cc.tl)+" ₺ · Ort. fiyat: "+fmt(cc.tl/cc.litre)+" ₺/L":""):"";
 }
 function fuelNext(t){
   var all=[].slice.call(modalRoot.querySelectorAll("#fuelForm input"));
@@ -416,9 +436,9 @@ function bulkRead(){
     if(!empty){
       var ds=bulkDate(v);
       if(ds&&plateOk(v[3])){
-        var tl0=num(v[4]),pr0=num(v[5]);
-        var lit=(tl0!=null&&!isNaN(tl0)&&pr0!=null&&!isNaN(pr0)&&pr0>0)?String(Math.round(tl0/pr0*100)/100).replace(".",","):"";
-        var r=parseBulk([ds,v[3],v[4],lit,v[6]].join("\t"));
+        var cc=calcLitre(v[4],v[5]);
+        var lit=cc?String(cc.litre).replace(".",","):"",tls=cc?String(cc.tl).replace(".",","):v[4];
+        var r=parseBulk([ds,v[3],tls,lit,v[6]].join("\t"));
         ok=r.rows.length===1;
         if(ok)rows.push(r.rows[0]);
       }
@@ -443,7 +463,7 @@ function openBulk(){
   var rows="";for(var i=0;i<8;i++)rows+=bulkRow();
   var dl=S.vehicles.map(function(v){return '<option value="'+esc(v.plate)+'">'}).join("");
   openModal('<h2>Toplu ekle</h2><form id="bulkForm" style="display:flex;flex-direction:column;gap:12px" novalidate>'+
-   '<p class="hint">Tarihi gün, ay ve yıl olarak ayrı kutulara yazın, yılı 2 hane girin (26). Enter\'a basınca girdiğiniz değer yerleşir ve sonraki kutuya geçilir. Plakanın bir kısmını yazıp Enter\'a basarsanız kayıtlı araç gelir. Excel\'den kopyaladığınız satırları ilk kutuya da yapıştırabilirsiniz (sütunlar: tarih, plaka, tutar, litre fiyatı, son km). Litre, tutar litre fiyatına bölünerek hesaplanır.</p>'+
+   '<p class="hint">Tarihi gün, ay ve yıl olarak ayrı kutulara yazın, yılı 2 hane girin (26). Enter\'a basınca girdiğiniz değer yerleşir ve sonraki kutuya geçilir. Plakanın bir kısmını yazıp Enter\'a basarsanız kayıtlı araç gelir. Excel\'den kopyaladığınız satırları ilk kutuya da yapıştırabilirsiniz (sütunlar: tarih, plaka, tutar, litre fiyatı, son km). Litre, tutar litre fiyatına bölünerek hesaplanır. Birden fazla fiş varsa tutarları + ile toplayın (1000+500); her fişin fiyatını da aynı sırayla + ile yazarsanız litre fişlere göre ayrı hesaplanır (10+5).</p>'+
    '<div class="tablewrap"><table class="bulk"><thead><tr><th>Tarih</th><th>Plaka</th><th>Tutar (₺)</th><th>Litre fiyatı (₺)</th><th>Son km</th></tr></thead><tbody id="b-body">'+rows+'</tbody></table></div>'+
    '<datalist id="b-plates">'+dl+'</datalist>'+
    '<div><button type="button" class="btn" data-act="bulk-add">+ Satır ekle</button></div>'+
@@ -497,8 +517,9 @@ async function saveFuel(form){
   var old=id?S.fuel.filter(function(f){return f.id===id})[0]:null;
   if(old&&form.dataset.ol&&$("f-tl").value===form.dataset.otl&&$("f-pr").value===form.dataset.opr)litre=old.litre;
   else{
-    if(tl==null||isNaN(tl)||tl<=0||pr==null||isNaN(pr)||pr<=0){err.textContent="Tutar ve litre fiyatı için sıfırdan büyük sayılar girin.";return}
-    litre=Math.round(tl/pr*100)/100;
+    var cc=calcLitre($("f-tl").value,$("f-pr").value);
+    if(!cc){err.textContent="Tutar ve litre fiyatı için sıfırdan büyük sayılar girin. Birden fazla fişte iki kutuda da aynı sayıda + ile ayrılmış değer olmalı.";return}
+    tl=cc.tl;litre=cc.litre;
   }
   if(litre<=0){err.textContent="Hesaplanan litre sıfırdan büyük olmalı.";return}
   if(km!=null&&isNaN(km)){err.textContent="Km sayı olmalı.";return}
@@ -572,6 +593,122 @@ async function backup(){
   setTimeout(function(){S.msg=null;render()},8000);
 }
 
+/* ---------- PDF rapor ---------- */
+var MONN=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+function monName(k){return MONN[Number(k.slice(5,7))-1]+" "+k.slice(0,4)}
+function reportData(){
+  var C=compute(),rows=[],months={},first=null;
+  S.fuel.forEach(function(f){if(!first||f.date<first)first=f.date});
+  C.plates.forEach(function(pl){
+    var es=C.by[pl].entries,os=es.filter(function(e){return e.oran!=null});
+    if(!os.length)return;
+    var avg=os.reduce(function(a,e){return a+e.oran},0)/os.length,pm={};
+    os.forEach(function(e){var k=e.date.slice(0,7);months[k]=1;(pm[k]=pm[k]||[]).push(e.oran)});
+    Object.keys(pm).forEach(function(k){pm[k]=pm[k].reduce(function(a,b){return a+b},0)/pm[k].length});
+    rows.push({plate:pl,vals:os.map(function(e){return e.oran}),avg:avg,count:es.filter(function(e){return !e.partial}).length,pm:pm});
+  });
+  return {rows:rows,months:Object.keys(months).sort(),first:first};
+}
+function reportPages(){
+  var D=reportData(),W=1240,H=1754,M=60,RH=30,FONT='Arial,"Liberation Sans",Helvetica,sans-serif';
+  var pages=[],cv,cx,y;
+  function newPage(){cv=document.createElement("canvas");cv.width=W;cv.height=H;cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,W,H);pages.push(cv);y=M}
+  function cell(x,w,txt,o){
+    o=o||{};cx.fillStyle=o.bg||"#fff";cx.fillRect(x,y,w,RH);
+    cx.strokeStyle="#888";cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,w,RH);
+    if(txt){cx.fillStyle=o.color||"#000";cx.font=(o.bold?"bold ":"")+(o.size||15)+"px "+FONT;cx.textBaseline="middle";cx.textAlign=o.align||"center";cx.fillText(txt,o.align==="left"?x+8:x+w/2,y+RH/2+1)}
+  }
+  function title(t){if(y+RH*3>H-M)newPage();cx.fillStyle="#000";cx.font="bold 19px "+FONT;cx.textAlign="left";cx.textBaseline="top";cx.fillText(t,M,y);y+=36}
+  function pid(p){return p.replace(/\s+/g,"")}
+  function f3(x){return fmt(x,3)}
+  newPage();
+  if(!D.rows.length){title("Rapor için yeterli kayıt yok");return pages}
+  var rows=D.rows.slice().sort(function(a,b){return b.avg-a.avg}),n=1;
+  rows.forEach(function(r){if(r.vals.length>n)n=r.vals.length});
+  var first=D.first.split("-"),t=new Date();
+  title("1 km'de yakıt tüketimi karşılaştırması (en çok yakandan en aza) — "+first[2]+"/"+first[1]+"/"+first[0]+" / bugün");
+  var cw=130,aw=100,nw=110,vw=Math.min(72,Math.floor((W-2*M-cw-aw-nw)/n)),vs=vw<56?12:15;
+  function hdr1(){
+    var x=M;cell(x,cw,"");x+=cw;cell(x,aw,"Ortalama",{bold:true,size:13});x+=aw;
+    for(var i=0;i<n;i++){cell(x,vw,"");x+=vw}
+    cell(x,nw,"Alış Adedi",{bold:true,size:13});y+=RH;
+  }
+  hdr1();
+  rows.forEach(function(r){
+    if(y+RH>H-M){newPage();hdr1()}
+    var x=M;cell(x,cw,pid(r.plate),{bold:true,align:"left",bg:"#f2f2f2"});x+=cw;
+    cell(x,aw,f3(r.avg),{bold:true,color:"#b00000"});x+=aw;
+    for(var i=0;i<n;i++){
+      if(i<r.vals.length)cell(x,vw,f3(r.vals[i]),{bg:"#ffff00",color:"#1a5c1a",size:vs});else cell(x,vw,"");
+      x+=vw;
+    }
+    cell(x,nw,String(r.count),{bold:true,color:"#b00000"});y+=RH;
+  });
+  y+=30;
+  title("Araçların aylık yakıt ortalaması (1 km'de litre)");
+  var ms=D.months,mw=Math.min(110,Math.floor((W-2*M-cw)/ms.length)),lk=ms[ms.length-1];
+  var r2=rows.slice().sort(function(a,b){
+    var x=a.pm[lk],z=b.pm[lk];
+    if(x==null||z==null)return x==null&&z==null?b.avg-a.avg:(x==null?1:-1);
+    return z-x;
+  });
+  function hdr2(){
+    var x=M;cell(x,cw,"");x+=cw;
+    ms.forEach(function(k){cell(x,mw,monName(k),{bold:true,color:"#1f3a8a",size:mw<100?12:13});x+=mw});y+=RH;
+  }
+  hdr2();
+  r2.forEach(function(r){
+    if(y+RH>H-M){newPage();hdr2()}
+    var x=M;cell(x,cw,pid(r.plate),{bold:true,align:"left",bg:"#f2f2f2"});x+=cw;
+    ms.forEach(function(k){cell(x,mw,r.pm[k]!=null?f3(r.pm[k]):"",{color:"#7a4a00"});x+=mw});y+=RH;
+  });
+  y+=16;
+  if(y+30>H-M)newPage();
+  cx.fillStyle="#555";cx.font="13px "+FONT;cx.textAlign="left";cx.textBaseline="top";
+  cx.fillText("Değerler litre/km'dir. Her hücre bir yakıt alımının, önceki alımdan bu yana yapılan km'ye oranıdır. Ara alımlar hesaba katılmaz.",M,y);
+  cx.fillText("Rapor tarihi: "+pad(t.getDate())+"."+pad(t.getMonth()+1)+"."+t.getFullYear(),M,y+18);
+  return pages;
+}
+function b64bytes(url){var b=atob(url.split(",")[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function buildPdf(pages){
+  var enc=new TextEncoder(),chunks=[],pos=0,off=[],N=2+pages.length*3;
+  function put(x){var b=typeof x==="string"?enc.encode(x):x;chunks.push(b);pos+=b.length}
+  function begin(n){off[n]=pos;put(n+" 0 obj\n")}
+  put("%PDF-1.4\n");
+  begin(1);put("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  begin(2);put("<< /Type /Pages /Kids ["+pages.map(function(_,k){return (3+k*3)+" 0 R"}).join(" ")+"] /Count "+pages.length+" >>\nendobj\n");
+  pages.forEach(function(c,k){
+    var p=3+k*3,jpg=b64bytes(c.toDataURL("image/jpeg",0.92)),cont="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+    begin(p);put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+(p+2)+" 0 R >> >> /Contents "+(p+1)+" 0 R >>\nendobj\n");
+    begin(p+1);put("<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream\nendobj\n");
+    begin(p+2);put("<< /Type /XObject /Subtype /Image /Width "+c.width+" /Height "+c.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>\nstream\n");put(jpg);put("\nendstream\nendobj\n");
+  });
+  var xr=pos;put("xref\n0 "+(N+1)+"\n0000000000 65535 f \n");
+  for(var i=1;i<=N;i++)put(String(off[i]).padStart(10,"0")+" 00000 n \n");
+  put("trailer\n<< /Size "+(N+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF\n");
+  var out=new Uint8Array(pos),o=0;chunks.forEach(function(c){out.set(c,o);o+=c.length});
+  return out;
+}
+async function makeReport(){
+  var name="Mazot Takip Rapor "+ymd(new Date())+".pdf",bytes;
+  try{bytes=buildPdf(reportPages())}catch(e){S.msg="Rapor hazırlanamadı.";render();return}
+  try{
+    if(S.dl){await S.dl.save({filename:name,data:bytes});S.msg="PDF rapor kaydedildi."}
+    else{
+      var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));a.download=name;
+      document.body.appendChild(a);a.click();a.remove();
+      S.msg="PDF rapor indirildi. İndirme başlamadıysa sayfayı bir tarayıcıda açın.";
+    }
+  }catch(e){
+    var c=e&&e.code;
+    if(c==="declined")S.msg="İndirme iptal edildi.";
+    else if(c==="rate_limited")S.msg="Bir indirme penceresi zaten açık. Biraz bekleyip tekrar deneyin.";
+    else S.msg="Bu görünümde dosya indirilemiyor. Sayfayı bir tarayıcıda ya da bilgisayarda açın.";
+  }
+  render();
+  setTimeout(function(){S.msg=null;render()},8000);
+}
+
 /* ---------- olaylar ---------- */
 document.addEventListener("click",function(ev){
   var t=ev.target.closest("[data-act]");
@@ -589,6 +726,7 @@ document.addEventListener("click",function(ev){
   else if(a==="edit-vehicle"&&S.canEdit){ev.stopPropagation();openVehicle(id)}
   else if(a==="bulk"&&S.canEdit)openBulk();
   else if(a==="backup"&&S.canEdit)backup();
+  else if(a==="report")makeReport();
   else if(a==="bulk-add"&&S.canEdit){$("b-body").insertAdjacentHTML("beforeend",bulkRow())}
   else if(a==="close")closeModal();
 });
@@ -704,7 +842,7 @@ async function init(){
     if(art&&user){try{S.canEdit=!!(await user.canEdit())}catch(e){S.canEdit=false}}
     S.art=S.canEdit?art:null;
     if(!S.art)S.canEdit=false;
-    if(S.canEdit){try{S.dl=await use("downloads")}catch(e){S.dl=null}}
+    try{S.dl=await use("downloads")}catch(e){S.dl=null}
   }
   S.caps=true;render();
 }
