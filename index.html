@@ -108,6 +108,7 @@ label.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(-
 .hint{color:var(--muted);font-size:12px;margin:0}
 .sortbox{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .sortbox select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 8px;font-size:13px}
+tr.tot td{font-weight:600;background:var(--soft)}
 .fdt{display:flex;gap:6px}
 label.f .fdt input{width:64px;flex:none;text-align:center;padding-left:4px;padding-right:4px}
 .dlg.wide{width:min(760px,100%)}
@@ -262,6 +263,21 @@ function vehicleTable(C,rowsByPlate){
   });
   return h+'</tbody></table></div></section>';
 }
+function vehicleSummary(C){
+  var pl=S.filter;if(!pl||!C.by[pl])return "";
+  var es=C.by[pl].entries;if(!es.length)return "";
+  var ms={};es.forEach(function(e){var k=e.date.slice(0,7);(ms[k]=ms[k]||[]).push(e)});
+  var keys=Object.keys(ms).sort();
+  function row(label,st,cls,id){
+    return '<tr class="'+(cls||'')+(id?' pick':'')+'"'+(id?' data-act="month" data-id="'+id+'"':'')+'><td>'+label+'</td>'+
+      '<td class="n">'+fmtInt(st.count)+'</td><td class="n">'+fmt(st.tl)+'</td><td class="n">'+fmt(st.litre)+'</td>'+
+      '<td class="n">'+fmt(st.tlPerL)+'</td><td class="n">'+fmtInt(st.km)+'</td><td class="n">'+fmt(st.oran,3)+'</td></tr>';
+  }
+  var h='<section class="panel"><header><h2>'+esc(pl)+' · aylık özet</h2><span class="hint">Aya tıklayınca aşağıdaki hareketler o aya geçer.</span></header><div class="tablewrap"><table><thead><tr><th>Ay</th><th class="n">Alım</th><th class="n">Tutar (₺)</th><th class="n">Litre</th><th class="n">₺/L</th><th class="n">Yol (km)</th><th class="n">Ort. oran (L/km)</th></tr></thead><tbody>';
+  keys.forEach(function(k){h+=row(esc(monthLabel(k)).replace(/^./,function(c){return c.toLocaleUpperCase(TR)}),stats(ms[k]),k===S.month?'on':'',k)});
+  h+=row("Toplam",stats(es),"tot");
+  return h+'</tbody></table></div></section>';
+}
 function movementTable(C,rows){
   var list=rows.filter(function(e){return !S.filter||e.plate===S.filter}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.createdAt||0)-(a.createdAt||0)});
   var chips='<div class="chips"><button class="chip'+(S.filter?'':' on')+'" data-act="filter" data-id="">Tümü</button>';
@@ -303,7 +319,7 @@ function render(){
       rowsByPlate[pl]={entries:es,s:stats(es)};all=all.concat(es);
     });
     S.order=sortedPlates(C,rowsByPlate);
-    h+=strip(stats(all))+vehicleTable(C,rowsByPlate)+movementTable(C,all)+
+    h+=strip(stats(all))+vehicleTable(C,rowsByPlate)+vehicleSummary(C)+movementTable(C,all)+
       '<p class="foot">Oran, alınan litrenin önceki alımdan bu yana yapılan km\'ye bölünmesidir (L/km). Ara alım olarak işaretlenen küçük dolumlar orana ve alım sayısına katılmaz, tutar ve litre toplamlarına katılır. Aylık oran, o ayki alım oranlarının ortalamasıdır. “Yüksek” etiketi, aracın kendi ortalamasının %15 üstündeki alımları gösterir.</p>';
   }
   app.innerHTML=h;
@@ -717,6 +733,7 @@ document.addEventListener("click",function(ev){
   if(a==="prev"){S.month=shift(S.month||ymd(new Date()).slice(0,7),-1);S.confirmDel=null;render()}
   else if(a==="next"){S.month=shift(S.month||ymd(new Date()).slice(0,7),1);S.confirmDel=null;render()}
   else if(a==="filter"){S.filter=(id&&S.filter!==id)?id:null;render()}
+  else if(a==="month"){S.month=id;S.confirmDel=null;render()}
   else if(a==="add-fuel"&&S.canEdit)openFuel(null);
   else if(a==="edit-fuel"&&S.canEdit){var e=S.fuel.filter(function(f){return f.id===id})[0];if(e)openFuel(e)}
   else if(a==="del-fuel"&&S.canEdit){S.confirmDel=id;render()}
