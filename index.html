@@ -1,5 +1,4 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-
 <title>Mazot Takip</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,6 +106,8 @@ label.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(-
 .dlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .err{color:var(--warn);font-size:13px;min-height:1em}
 .hint{color:var(--muted);font-size:12px;margin:0}
+.sortbox{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.sortbox select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 8px;font-size:13px}
 .fdt{display:flex;gap:6px}
 label.f .fdt input{width:64px;flex:none;text-align:center;padding-left:4px;padding-right:4px}
 .dlg.wide{width:min(760px,100%)}
@@ -123,7 +124,7 @@ table.bulk{min-width:620px}
 <div class="wrap" id="app"><p class="note-box">Yükleniyor…</p></div>
 <div class="scrim" id="modal" hidden></div>
 
-<script type="application/json" id="mazot-data">{"vehicles":[{"id":"45-ATE-154","plate":"45 ATE 154","label":"TIR","startKm":511353},{"id":"45-ATU-339","plate":"45 ATU 339","label":"TIR","startKm":485210},{"id":"45-AUH-955","plate":"45 AUH 955","label":"TIR","startKm":381750},{"id":"45-L-0559","plate":"45 L 0559","label":"KIRKAYAK","startKm":646914},{"id":"35-BBR-465","plate":"35 BBR 465","label":"KIRKAYAK","startKm":602631},{"id":"45-L-3730","plate":"45 L 3730","label":"KIRKAYAK","startKm":466573},{"id":"45-ATK-442","plate":"45 ATK 442","label":"KIRKAYAK","startKm":619152},{"id":"45-AUN-386","plate":"45 AUN 386","label":"KIRKAYAK","startKm":776528},{"id":"45-L-3239","plate":"45 L 3239","label":"KIRKAYAK","startKm":850530},{"id":"45-BBF-011","plate":"45 BBF 011","label":"TIR","startKm":762558},{"id":"45-BAY-040","plate":"45 BAY 040","label":"KIRKAYAK","startKm":189648},{"id":"45-AZC-443","plate":"45 AZC 443","label":"KIRKAYAK","startKm":162225},{"id":"45-BBA-347","plate":"45 BBA 347","label":"TIR","startKm":155816}],"fuel":[{"plate":"45 ATE 154","date":"2026-12-02","tl":53051.14,"litre":590.77,"km":513021,"partial":false,"note":"","createdAt":1796597494897,"id":"fmxcfrf5eqf5w"},{"id":"fmxcgroie5fam","plate":"45 ATE 154","date":"2026-12-06","tl":78940.85,"litre":849.74,"km":515480,"partial":false,"note":"","createdAt":1796599186646},{"id":"fmxcgroiehw8c","plate":"45 ATU 339","date":"2026-12-02","tl":40667.27,"litre":452.86,"km":486490,"partial":false,"note":"","createdAt":1796599186647},{"id":"fmxcgroienn60","plate":"45 ATU 339","date":"2026-12-06","tl":86763.03,"litre":933.94,"km":489284,"partial":false,"note":"","createdAt":1796599186648},{"id":"fmxcgroieb09g","plate":"45 AUH 955","date":"2026-12-01","tl":38834.91,"litre":432.46,"km":382985,"partial":false,"note":"","createdAt":1796599186649},{"id":"fmxcgroiesfam","plate":"45 AUH 955","date":"2026-12-02","tl":42558.91,"litre":473.93,"km":384203,"partial":false,"note":"","createdAt":1796599186650},{"id":"fmxcgroie2484","plate":"45 AUH 955","date":"2026-12-05","tl":73180.12,"litre":787.73,"km":386311,"partial":false,"note":"","createdAt":1796599186651},{"id":"fmxcgroiebhof","plate":"45 L 0559","date":"2026-12-02","tl":38469.1,"litre":426.9,"km":648035,"partial":false,"note":"","createdAt":1796599186652},{"id":"fmxcgroieoa31","plate":"45 L 0559","date":"2026-12-05","tl":42707.04,"litre":458.23,"km":649258,"partial":false,"note":"","createdAt":1796599186653},{"id":"fmxcgroiee4yw","plate":"35 BBR 465","date":"2026-12-06","tl":29906.64,"litre":320.89,"km":603689,"partial":false,"note":"","createdAt":1796599186654},{"id":"fmxcgroierg2z","plate":"45 L 3730","date":"2026-12-02","tl":1565.94,"litre":17.38,"km":467448,"partial":false,"note":"","createdAt":1796599186655},{"id":"fmxcgroiey9d5","plate":"45 L 3730","date":"2026-12-05","tl":42574.87,"litre":457.39,"km":467800,"partial":false,"note":"","createdAt":1796599186656},{"id":"fmxcgroie883e","plate":"45 ATK 442","date":"2026-12-02","tl":23870.63,"litre":265.81,"km":620154,"partial":false,"note":"","createdAt":1796599186657},{"id":"fmxcgroie7gjj","plate":"45 ATK 442","date":"2026-12-05","tl":44090,"litre":474.6,"km":621297,"partial":false,"note":"","createdAt":1796599186658},{"id":"fmxcgroie8f2k","plate":"45 AUN 386","date":"2026-12-02","tl":18002.21,"litre":200.47,"km":777483,"partial":false,"note":"","createdAt":1796599186659},{"id":"fmxcgroie6qq4","plate":"45 AUN 386","date":"2026-12-06","tl":23300.25,"litre":250.81,"km":778178,"partial":false,"note":"","createdAt":1796599186660},{"id":"fmxcgroiej4wf","plate":"45 L 3239","date":"2026-12-02","tl":31750,"litre":353.56,"km":851662,"partial":false,"note":"","createdAt":1796599186661},{"id":"fmxcgroie41nq","plate":"45 L 3239","date":"2026-12-06","tl":42330,"litre":455.65,"km":853171,"partial":false,"note":"","createdAt":1796599186662},{"id":"fmxcgxmgzu0xw","plate":"45 BBF 011","date":"2026-12-05","tl":47694.86,"litre":513.4,"km":763788,"partial":false,"note":"","createdAt":1796599463939},{"id":"fmxcgxmgz8et0","plate":"45 BAY 040","date":"2026-12-02","tl":28374.7,"litre":315.98,"km":190617,"partial":false,"note":"","createdAt":1796599463940},{"id":"fmxcgxmgz0j35","plate":"45 BAY 040","date":"2026-12-05","tl":27430.58,"litre":295.27,"km":191611,"partial":false,"note":"","createdAt":1796599463941},{"id":"fmxcgxmgz8b8g","plate":"45 AZC 443","date":"2026-12-02","tl":28302.27,"litre":315.17,"km":163257,"partial":false,"note":"","createdAt":1796599463942},{"id":"fmxcgxmgz2au5","plate":"45 AZC 443","date":"2026-12-06","tl":3155.4,"litre":339.24,"km":164329,"partial":false,"note":"","createdAt":1796599463943},{"id":"fmxcgxmgziymh","plate":"45 BBA 347","date":"2026-12-02","tl":88343.44,"litre":983.78,"km":158653,"partial":false,"note":"","createdAt":1796599463944},{"id":"fmxcgxmgzxgm6","plate":"45 BBA 347","date":"2026-12-06","tl":100365.44,"litre":1080.36,"km":162205,"partial":false,"note":"","createdAt":1796599463945}]}</script>
+<script type="application/json" id="mazot-data">{"vehicles":[{"id":"45-ATE-154","plate":"45 ATE 154","label":"TIR","startKm":511353},{"id":"45-ATU-339","plate":"45 ATU 339","label":"TIR","startKm":485210},{"id":"45-AUH-955","plate":"45 AUH 955","label":"TIR","startKm":381750},{"id":"45-L-0559","plate":"45 L 0559","label":"KIRKAYAK","startKm":646914},{"id":"35-BBR-465","plate":"35 BBR 465","label":"KIRKAYAK","startKm":602631},{"id":"45-L-3730","plate":"45 L 3730","label":"KIRKAYAK","startKm":466573},{"id":"45-ATK-442","plate":"45 ATK 442","label":"KIRKAYAK","startKm":619152},{"id":"45-AUN-386","plate":"45 AUN 386","label":"KIRKAYAK","startKm":776528},{"id":"45-L-3239","plate":"45 L 3239","label":"KIRKAYAK","startKm":850530},{"id":"45-BBF-011","plate":"45 BBF 011","label":"TIR","startKm":762558},{"id":"45-BAY-040","plate":"45 BAY 040","label":"KIRKAYAK","startKm":189648},{"id":"45-AZC-443","plate":"45 AZC 443","label":"KIRKAYAK","startKm":162225},{"id":"45-BBA-347","plate":"45 BBA 347","label":"TIR","startKm":155816}],"fuel":[{"plate":"45 ATE 154","date":"2026-12-02","tl":53051.14,"litre":590.77,"km":513021,"partial":false,"note":"","createdAt":1796597494897,"id":"fmxcfrf5eqf5w"},{"id":"fmxcgroie5fam","plate":"45 ATE 154","date":"2026-12-06","tl":78940.85,"litre":849.74,"km":515480,"partial":false,"note":"","createdAt":1796599186646},{"id":"fmxcgroiehw8c","plate":"45 ATU 339","date":"2026-12-02","tl":40667.27,"litre":452.86,"km":486490,"partial":false,"note":"","createdAt":1796599186647},{"id":"fmxcgroienn60","plate":"45 ATU 339","date":"2026-12-06","tl":86763.03,"litre":933.94,"km":489284,"partial":false,"note":"","createdAt":1796599186648},{"id":"fmxcgroieb09g","plate":"45 AUH 955","date":"2026-12-01","tl":38834.91,"litre":432.46,"km":382985,"partial":false,"note":"","createdAt":1796599186649},{"id":"fmxcgroiesfam","plate":"45 AUH 955","date":"2026-12-02","tl":42558.91,"litre":473.93,"km":384203,"partial":false,"note":"","createdAt":1796599186650},{"id":"fmxcgroie2484","plate":"45 AUH 955","date":"2026-12-05","tl":73180.12,"litre":787.73,"km":386311,"partial":false,"note":"","createdAt":1796599186651},{"id":"fmxcgroiebhof","plate":"45 L 0559","date":"2026-12-02","tl":38469.1,"litre":426.9,"km":648035,"partial":false,"note":"","createdAt":1796599186652},{"id":"fmxcgroieoa31","plate":"45 L 0559","date":"2026-12-05","tl":42707.04,"litre":458.23,"km":649258,"partial":false,"note":"","createdAt":1796599186653},{"id":"fmxcgroiee4yw","plate":"35 BBR 465","date":"2026-12-06","tl":29906.64,"litre":320.89,"km":603689,"partial":false,"note":"","createdAt":1796599186654},{"plate":"45 L 3730","date":"2026-12-02","tl":1565.94,"litre":17.38,"km":467448,"partial":true,"note":"","createdAt":1796599186655,"id":"fmxcgroierg2z"},{"id":"fmxcgroiey9d5","plate":"45 L 3730","date":"2026-12-05","tl":42574.87,"litre":457.39,"km":467800,"partial":false,"note":"","createdAt":1796599186656},{"id":"fmxcgroie883e","plate":"45 ATK 442","date":"2026-12-02","tl":23870.63,"litre":265.81,"km":620154,"partial":false,"note":"","createdAt":1796599186657},{"id":"fmxcgroie7gjj","plate":"45 ATK 442","date":"2026-12-05","tl":44090,"litre":474.6,"km":621297,"partial":false,"note":"","createdAt":1796599186658},{"id":"fmxcgroie8f2k","plate":"45 AUN 386","date":"2026-12-02","tl":18002.21,"litre":200.47,"km":777483,"partial":false,"note":"","createdAt":1796599186659},{"id":"fmxcgroie6qq4","plate":"45 AUN 386","date":"2026-12-06","tl":23300.25,"litre":250.81,"km":778178,"partial":false,"note":"","createdAt":1796599186660},{"id":"fmxcgroiej4wf","plate":"45 L 3239","date":"2026-12-02","tl":31750,"litre":353.56,"km":851662,"partial":false,"note":"","createdAt":1796599186661},{"id":"fmxcgroie41nq","plate":"45 L 3239","date":"2026-12-06","tl":42330,"litre":455.65,"km":853171,"partial":false,"note":"","createdAt":1796599186662},{"id":"fmxcgxmgzu0xw","plate":"45 BBF 011","date":"2026-12-05","tl":47694.86,"litre":513.4,"km":763788,"partial":false,"note":"","createdAt":1796599463939},{"id":"fmxcgxmgz8et0","plate":"45 BAY 040","date":"2026-12-02","tl":28374.7,"litre":315.98,"km":190617,"partial":false,"note":"","createdAt":1796599463940},{"id":"fmxcgxmgz0j35","plate":"45 BAY 040","date":"2026-12-05","tl":27430.58,"litre":295.27,"km":191611,"partial":false,"note":"","createdAt":1796599463941},{"id":"fmxcgxmgz8b8g","plate":"45 AZC 443","date":"2026-12-02","tl":28302.27,"litre":315.17,"km":163257,"partial":false,"note":"","createdAt":1796599463942},{"id":"fmxcgxmgz2au5","plate":"45 AZC 443","date":"2026-12-06","tl":3155.4,"litre":339.24,"km":164329,"partial":false,"note":"","createdAt":1796599463943},{"id":"fmxcgxmgziymh","plate":"45 BBA 347","date":"2026-12-02","tl":88343.44,"litre":983.78,"km":158653,"partial":false,"note":"","createdAt":1796599463944},{"id":"fmxcgxmgzxgm6","plate":"45 BBA 347","date":"2026-12-06","tl":100365.44,"litre":1080.36,"km":162205,"partial":false,"note":"","createdAt":1796599463945}]}</script>
 <script id="mazot-main">
 (function(){
 "use strict";
@@ -232,11 +233,23 @@ function strip(st){
     c("Toplam tutar",fmt(st.tl),"₺")+c("Toplam litre",fmt(st.litre),"L")+c("Yol",fmtInt(st.km),"km")+
     c("Yakıt alım sayısı",fmtInt(st.count),"")+c("Ort. oran",fmt(st.oran,3),"L/km")+c("Ort. litre fiyatı",fmt(st.tlPerL),"₺/L")+'</section>';
 }
+var SORTS=[["plate","Plaka A → Z"],["plate-d","Plaka Z → A"],["litre-d","En çok yakan (litre)"],["litre-a","En az yakan (litre)"],["oran-d","Oran: yüksekten düşüğe"],["oran-a","Oran: düşükten yükseğe"]];
+function sortedPlates(C,R){
+  var k=S.sort||"plate",arr=C.plates.slice();
+  if(k==="plate")return arr;
+  if(k==="plate-d")return arr.reverse();
+  var f=k.indexOf("litre")===0?"litre":"oran",dir=k.slice(-1)==="a"?1:-1;
+  return arr.sort(function(a,b){
+    var x=R[a].s[f],y=R[b].s[f],mx=!(x>0),my=!(y>0);
+    if(mx||my)return mx&&my?0:mx?1:-1;
+    return x===y?0:(x-y)*dir;
+  });
+}
 function vehicleTable(C,rowsByPlate){
   var maxO=0;
   C.plates.forEach(function(pl){var o=rowsByPlate[pl].s.oran;if(o&&o>maxO)maxO=o});
-  var h='<section class="panel"><header><h2>Araçlar</h2><span class="hint">Satıra tıklayınca aşağıdaki hareketler o araca göre süzülür.</span></header><div class="tablewrap"><table><thead><tr><th>Araç</th><th class="n">Alım</th><th class="n">Tutar (₺)</th><th class="n">Litre</th><th class="n">Yol (km)</th><th class="n">Ort. oran (L/km)</th>'+(S.canEdit?'<th></th>':'')+'</tr></thead><tbody>';
-  C.plates.forEach(function(pl){
+  var h='<section class="panel"><header><h2>Araçlar</h2><label class="sortbox">Sırala <select id="sortSel">'+SORTS.map(function(o){return '<option value="'+o[0]+'"'+((S.sort||"plate")===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join("")+'</select></label><span class="hint">Satıra tıklayınca aşağıdaki hareketler o araca göre süzülür.</span></header><div class="tablewrap"><table><thead><tr><th>Araç</th><th class="n">Alım</th><th class="n">Tutar (₺)</th><th class="n">Litre</th><th class="n">Yol (km)</th><th class="n">Ort. oran (L/km)</th>'+(S.canEdit?'<th></th>':'')+'</tr></thead><tbody>';
+  (S.order||C.plates).forEach(function(pl){
     var r=rowsByPlate[pl],s=r.s,has=r.entries.length>0;
     var w=(s.oran&&maxO)?Math.round(s.oran/maxO*100):0;
     h+='<tr class="pick'+(S.filter===pl?' on':'')+'" data-act="filter" data-id="'+esc(pl)+'"><td>'+plateHtml(pl)+'</td>'+
@@ -252,7 +265,7 @@ function vehicleTable(C,rowsByPlate){
 function movementTable(C,rows){
   var list=rows.filter(function(e){return !S.filter||e.plate===S.filter}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.createdAt||0)-(a.createdAt||0)});
   var chips='<div class="chips"><button class="chip'+(S.filter?'':' on')+'" data-act="filter" data-id="">Tümü</button>';
-  C.plates.forEach(function(pl){chips+='<button class="chip'+(S.filter===pl?' on':'')+'" data-act="filter" data-id="'+esc(pl)+'">'+esc(pl)+'</button>'});
+  (S.order||C.plates).forEach(function(pl){chips+='<button class="chip'+(S.filter===pl?' on':'')+'" data-act="filter" data-id="'+esc(pl)+'">'+esc(pl)+'</button>'});
   chips+='</div>';
   var h='<section class="panel"><header><h2>Yakıt hareketleri</h2>'+chips+'</header><div class="tablewrap"><table><thead><tr><th>Tarih</th><th>Araç</th><th class="n">Tutar (₺)</th><th class="n">Litre</th><th class="n">₺/L</th><th class="n">Son km</th><th class="n">Yol (km)</th><th class="n">Oran (L/km)</th><th>Not</th>'+(S.canEdit?'<th></th>':'')+'</tr></thead><tbody>';
   if(!list.length)h+='<tr><td colspan="'+(S.canEdit?10:9)+'" class="dim">Bu ay için kayıt yok.</td></tr>';
@@ -289,6 +302,7 @@ function render(){
       var es=C.by[pl].entries.filter(function(e){return e.date.slice(0,7)===S.month});
       rowsByPlate[pl]={entries:es,s:stats(es)};all=all.concat(es);
     });
+    S.order=sortedPlates(C,rowsByPlate);
     h+=strip(stats(all))+vehicleTable(C,rowsByPlate)+movementTable(C,all)+
       '<p class="foot">Oran, alınan litrenin önceki alımdan bu yana yapılan km\'ye bölünmesidir (L/km). Ara alım olarak işaretlenen küçük dolumlar orana ve alım sayısına katılmaz, tutar ve litre toplamlarına katılır. Aylık oran, o ayki alım oranlarının ortalamasıdır. “Yüksek” etiketi, aracın kendi ortalamasının %15 üstündeki alımları gösterir.</p>';
   }
@@ -578,6 +592,9 @@ document.addEventListener("click",function(ev){
   else if(a==="bulk-add"&&S.canEdit){$("b-body").insertAdjacentHTML("beforeend",bulkRow())}
   else if(a==="close")closeModal();
 });
+document.addEventListener("change",function(ev){
+  if(ev.target&&ev.target.id==="sortSel"){S.sort=ev.target.value;try{localStorage.setItem("mazot-sort",S.sort)}catch(e){}render()}
+});
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!modalRoot.hidden)closeModal()});
 modalRoot.addEventListener("submit",function(ev){
   ev.preventDefault();var f=ev.target;
@@ -669,6 +686,7 @@ modalRoot.addEventListener("paste",function(ev){
 
 /* ---------- başlangıç ---------- */
 function boot(){
+  try{var sv=localStorage.getItem("mazot-sort");if(sv&&SORTS.some(function(o){return o[0]===sv}))S.sort=sv}catch(e){}
   try{
     var d=JSON.parse($("mazot-data").textContent);
     S.vehicles=Array.isArray(d.vehicles)?d.vehicles:[];
