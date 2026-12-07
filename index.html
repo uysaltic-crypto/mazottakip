@@ -1,4 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
 <title>Mazot Takip</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,9 +77,9 @@ tr.pick:hover td{background:var(--soft)}
 tr.on td{background:var(--accent-soft)}
 td.note{white-space:normal;min-width:120px;color:var(--muted)}
 
-.plate{display:inline-flex;align-items:stretch;border:1.5px solid var(--plate-edge);border-radius:4px;overflow:hidden;background:var(--plate-bg);color:var(--plate-fg);font:600 13px/1 var(--font-display);letter-spacing:.05em}
+.plate{display:inline-flex;align-items:stretch;width:124px;border:1.5px solid var(--plate-edge);border-radius:4px;overflow:hidden;background:var(--plate-bg);color:var(--plate-fg);font:600 13px/1 var(--font-display);letter-spacing:.05em}
 .plate b{background:var(--plate-blue);color:#fff;font-size:7px;padding:0 4px;display:flex;align-items:flex-end;justify-content:center;font-weight:600;letter-spacing:0}
-.plate span{padding:5px 8px}
+.plate span{flex:1;text-align:center;white-space:nowrap;padding:5px 6px}
 .meter{display:inline-block;vertical-align:middle;width:72px;height:6px;border-radius:3px;background:var(--soft);margin-left:10px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--accent)}
 .flag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn);font-size:11px;font-weight:600}
@@ -106,13 +107,21 @@ label.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(-
 .dlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .err{color:var(--warn);font-size:13px;min-height:1em}
 .hint{color:var(--muted);font-size:12px;margin:0}
+.dlg.wide{width:min(760px,100%)}
+table.bulk{min-width:620px}
+.bulk th,.bulk td{padding:4px 6px;border-bottom:0}
+.bulk th{padding-top:0}
+.bulk td input{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 9px;font-size:14px;color:var(--ink);width:100%;min-width:0}
+.bulk tr.bad td input{border-color:var(--warn);background:var(--warn-bg)}
+.bulk .dt{display:flex;gap:4px}
+.bulk .dt input{width:48px;flex:none;text-align:center;padding-left:4px;padding-right:4px}
 @media (prefers-reduced-motion:no-preference){.btn,.chip{transition:border-color .15s,background .15s}}
 </style>
 
 <div class="wrap" id="app"><p class="note-box">Yükleniyor…</p></div>
 <div class="scrim" id="modal" hidden></div>
 
-<script type="application/json" id="mazot-data">{"vehicles":[{"id":"45-ATE-154","plate":"45 ATE 154","label":"TIR","startKm":511353},{"id":"45-ATU-339","plate":"45 ATU 339","label":"TIR","startKm":485210},{"id":"45-AUH-955","plate":"45 AUH 955","label":"TIR","startKm":381750},{"id":"45-L-0559","plate":"45 L 0559","label":"KIRKAYAK","startKm":646914},{"id":"35-BBR-465","plate":"35 BBR 465","label":"KIRKAYAK","startKm":602631},{"id":"45-L-3730","plate":"45 L 3730","label":"KIRKAYAK","startKm":466573},{"id":"45-ATK-442","plate":"45 ATK 442","label":"KIRKAYAK","startKm":619152},{"id":"45-AUN-386","plate":"45 AUN 386","label":"KIRKAYAK","startKm":776528},{"id":"45-L-3239","plate":"45 L 3239","label":"KIRKAYAK","startKm":850530},{"id":"45-BBF-011","plate":"45 BBF 011","label":"TIR","startKm":762558},{"id":"45-BAY-040","plate":"45 BAY 040","label":"KIRKAYAK","startKm":189648},{"id":"45-AZC-443","plate":"45 AZC 443","label":"KIRKAYAK","startKm":162225},{"id":"45-BBA-347","plate":"45 BBA 347","label":"TIR","startKm":155816}],"fuel":[]}</script>
+<script type="application/json" id="mazot-data">{"vehicles":[{"id":"45-ATE-154","plate":"45 ATE 154","label":"TIR","startKm":511353},{"id":"45-ATU-339","plate":"45 ATU 339","label":"TIR","startKm":485210},{"id":"45-AUH-955","plate":"45 AUH 955","label":"TIR","startKm":381750},{"id":"45-L-0559","plate":"45 L 0559","label":"KIRKAYAK","startKm":646914},{"id":"35-BBR-465","plate":"35 BBR 465","label":"KIRKAYAK","startKm":602631},{"id":"45-L-3730","plate":"45 L 3730","label":"KIRKAYAK","startKm":466573},{"id":"45-ATK-442","plate":"45 ATK 442","label":"KIRKAYAK","startKm":619152},{"id":"45-AUN-386","plate":"45 AUN 386","label":"KIRKAYAK","startKm":776528},{"id":"45-L-3239","plate":"45 L 3239","label":"KIRKAYAK","startKm":850530},{"id":"45-BBF-011","plate":"45 BBF 011","label":"TIR","startKm":762558},{"id":"45-BAY-040","plate":"45 BAY 040","label":"KIRKAYAK","startKm":189648},{"id":"45-AZC-443","plate":"45 AZC 443","label":"KIRKAYAK","startKm":162225},{"id":"45-BBA-347","plate":"45 BBA 347","label":"TIR","startKm":155816}],"fuel":[{"plate":"45 ATE 154","date":"2026-12-02","tl":53051.14,"litre":590.77,"km":513021,"partial":false,"note":"","createdAt":1796597494897,"id":"fmxcfrf5eqf5w"},{"id":"fmxcgroie5fam","plate":"45 ATE 154","date":"2026-12-06","tl":78940.85,"litre":849.74,"km":515480,"partial":false,"note":"","createdAt":1796599186646},{"id":"fmxcgroiehw8c","plate":"45 ATU 339","date":"2026-12-02","tl":40667.27,"litre":452.86,"km":486490,"partial":false,"note":"","createdAt":1796599186647},{"id":"fmxcgroienn60","plate":"45 ATU 339","date":"2026-12-06","tl":86763.03,"litre":933.94,"km":489284,"partial":false,"note":"","createdAt":1796599186648},{"id":"fmxcgroieb09g","plate":"45 AUH 955","date":"2026-12-01","tl":38834.91,"litre":432.46,"km":382985,"partial":false,"note":"","createdAt":1796599186649},{"id":"fmxcgroiesfam","plate":"45 AUH 955","date":"2026-12-02","tl":42558.91,"litre":473.93,"km":384203,"partial":false,"note":"","createdAt":1796599186650},{"id":"fmxcgroie2484","plate":"45 AUH 955","date":"2026-12-05","tl":73180.12,"litre":787.73,"km":386311,"partial":false,"note":"","createdAt":1796599186651},{"id":"fmxcgroiebhof","plate":"45 L 0559","date":"2026-12-02","tl":38469.1,"litre":426.9,"km":648035,"partial":false,"note":"","createdAt":1796599186652},{"id":"fmxcgroieoa31","plate":"45 L 0559","date":"2026-12-05","tl":42707.04,"litre":458.23,"km":649258,"partial":false,"note":"","createdAt":1796599186653},{"id":"fmxcgroiee4yw","plate":"35 BBR 465","date":"2026-12-06","tl":29906.64,"litre":320.89,"km":603689,"partial":false,"note":"","createdAt":1796599186654},{"id":"fmxcgroierg2z","plate":"45 L 3730","date":"2026-12-02","tl":1565.94,"litre":17.38,"km":467448,"partial":false,"note":"","createdAt":1796599186655},{"id":"fmxcgroiey9d5","plate":"45 L 3730","date":"2026-12-05","tl":42574.87,"litre":457.39,"km":467800,"partial":false,"note":"","createdAt":1796599186656},{"id":"fmxcgroie883e","plate":"45 ATK 442","date":"2026-12-02","tl":23870.63,"litre":265.81,"km":620154,"partial":false,"note":"","createdAt":1796599186657},{"id":"fmxcgroie7gjj","plate":"45 ATK 442","date":"2026-12-05","tl":44090,"litre":474.6,"km":621297,"partial":false,"note":"","createdAt":1796599186658},{"id":"fmxcgroie8f2k","plate":"45 AUN 386","date":"2026-12-02","tl":18002.21,"litre":200.47,"km":777483,"partial":false,"note":"","createdAt":1796599186659},{"id":"fmxcgroie6qq4","plate":"45 AUN 386","date":"2026-12-06","tl":23300.25,"litre":250.81,"km":778178,"partial":false,"note":"","createdAt":1796599186660},{"id":"fmxcgroiej4wf","plate":"45 L 3239","date":"2026-12-02","tl":31750,"litre":353.56,"km":851662,"partial":false,"note":"","createdAt":1796599186661},{"id":"fmxcgroie41nq","plate":"45 L 3239","date":"2026-12-06","tl":42330,"litre":455.65,"km":853171,"partial":false,"note":"","createdAt":1796599186662},{"id":"fmxcgxmgzu0xw","plate":"45 BBF 011","date":"2026-12-05","tl":47694.86,"litre":513.4,"km":763788,"partial":false,"note":"","createdAt":1796599463939},{"id":"fmxcgxmgz8et0","plate":"45 BAY 040","date":"2026-12-02","tl":28374.7,"litre":315.98,"km":190617,"partial":false,"note":"","createdAt":1796599463940},{"id":"fmxcgxmgz0j35","plate":"45 BAY 040","date":"2026-12-05","tl":27430.58,"litre":295.27,"km":191611,"partial":false,"note":"","createdAt":1796599463941},{"id":"fmxcgxmgz8b8g","plate":"45 AZC 443","date":"2026-12-02","tl":28302.27,"litre":315.17,"km":163257,"partial":false,"note":"","createdAt":1796599463942},{"id":"fmxcgxmgz2au5","plate":"45 AZC 443","date":"2026-12-06","tl":3155.4,"litre":339.24,"km":164329,"partial":false,"note":"","createdAt":1796599463943},{"id":"fmxcgxmgziymh","plate":"45 BBA 347","date":"2026-12-02","tl":88343.44,"litre":983.78,"km":158653,"partial":false,"note":"","createdAt":1796599463944},{"id":"fmxcgxmgzxgm6","plate":"45 BBA 347","date":"2026-12-06","tl":100365.44,"litre":1080.36,"km":162205,"partial":false,"note":"","createdAt":1796599463945}]}</script>
 <script id="mazot-main">
 (function(){
 "use strict";
@@ -285,7 +294,7 @@ function render(){
 }
 
 /* ---------- modal ---------- */
-function openModal(html){modalRoot.innerHTML='<div class="dlg" role="dialog" aria-modal="true">'+html+'</div>';modalRoot.hidden=false;var f=modalRoot.querySelector("input:not([readonly]),select,textarea");if(f)f.focus()}
+function openModal(html,cls){modalRoot.innerHTML='<div class="dlg'+(cls?' '+cls:'')+'" role="dialog" aria-modal="true">'+html+'</div>';modalRoot.hidden=false;var f=modalRoot.querySelector("input:not([readonly]),select,textarea");if(f)f.focus()}
 function closeModal(){modalRoot.hidden=true;modalRoot.innerHTML=""}
 function $(id){return document.getElementById(id)}
 function today(){return ymd(new Date())}
@@ -330,12 +339,77 @@ function parseBulk(text){
   });
   return {rows:rows,bad:bad};
 }
+function bulkRow(){
+  return '<tr>'+
+   '<td><div class="dt">'+
+   '<input class="bc bd" data-f="0" inputmode="numeric" maxlength="2" placeholder="Gün" autocomplete="off" aria-label="Gün">'+
+   '<input class="bc bd" data-f="1" inputmode="numeric" maxlength="2" placeholder="Ay" autocomplete="off" aria-label="Ay">'+
+   '<input class="bc bd" data-f="2" inputmode="numeric" maxlength="2" placeholder="Yıl" autocomplete="off" aria-label="Yıl (2 hane)">'+
+   '</div></td>'+
+   '<td style="min-width:128px"><input class="bc" data-f="3" list="b-plates" placeholder="Plaka" autocomplete="off" aria-label="Plaka"></td>'+
+   '<td><input class="bc" data-f="4" inputmode="decimal" placeholder="Tutar" autocomplete="off" aria-label="Tutar (₺)"></td>'+
+   '<td><input class="bc" data-f="5" inputmode="decimal" placeholder="Litre" autocomplete="off" aria-label="Litre"></td>'+
+   '<td><input class="bc" data-f="6" inputmode="numeric" placeholder="Son km" autocomplete="off" aria-label="Son km"></td></tr>';
+}
+function plKey(s){return String(s||"").toLocaleUpperCase("en-US").replace(/\s+/g,"")}
+function matchPlates(txt){
+  var k=plKey(txt);if(!k)return [];
+  var ex=S.vehicles.filter(function(v){return plKey(v.plate)===k});
+  if(ex.length)return ex.map(function(v){return v.plate});
+  return S.vehicles.filter(function(v){return plKey(v.plate).indexOf(k)>-1}).map(function(v){return v.plate});
+}
+function bulkDate(v){
+  var d=v[0],m=v[1],y=v[2];
+  if(!/^\d{1,2}$/.test(d)||!/^\d{1,2}$/.test(m)||!/^(\d{2}|\d{4})$/.test(y))return null;
+  var Y=y.length===2?2000+Number(y):Number(y),M=Number(m),D=Number(d);
+  var t=new Date(Y,M-1,D);
+  if(t.getFullYear()!==Y||t.getMonth()!==M-1||t.getDate()!==D)return null;
+  return pad(D)+"."+pad(M)+"."+Y;
+}
+function plateOk(txt){
+  var p=normPlate(txt);
+  return S.vehicles.some(function(v){return v.plate===p})||/^\d{2} [A-Z]{1,3} \d{2,4}$/.test(p);
+}
+function bulkRead(){
+  var rows=[],bad=[];
+  modalRoot.querySelectorAll("#b-body tr").forEach(function(tr,i){
+    var v=[].map.call(tr.querySelectorAll("input.bc"),function(x){return x.value.trim()});
+    var empty=!v.join("");
+    var ok=false;
+    if(!empty){
+      var ds=bulkDate(v);
+      if(ds&&plateOk(v[3])){
+        var r=parseBulk([ds,v[3],v[4],v[5],v[6]].join("\t"));
+        ok=r.rows.length===1;
+        if(ok)rows.push(r.rows[0]);
+      }
+      if(!ok)bad.push(i+1);
+    }
+    tr.classList.toggle("bad",!empty&&!ok);
+  });
+  return {rows:rows,bad:bad};
+}
+function bulkCheck(){
+  var r=bulkRead();
+  $("b-info").textContent=r.rows.length||r.bad.length?(r.rows.length+" satır hazır"+(r.bad.length?", "+r.bad.length+" satır eksik ya da hatalı (satır "+r.bad.slice(0,6).join(", ")+(r.bad.length>6?"…":"")+")":"")+"."):"";
+  $("b-save").disabled=!r.rows.length;
+}
+function bulkNext(t){
+  var all=[].slice.call(modalRoot.querySelectorAll("#b-body input.bc"));
+  var n=all[all.indexOf(t)+1];
+  if(!n){$("b-body").insertAdjacentHTML("beforeend",bulkRow());n=$("b-body").lastElementChild.querySelector("input.bc")}
+  n.focus();if(n.select)n.select();
+}
 function openBulk(){
+  var rows="";for(var i=0;i<8;i++)rows+=bulkRow();
+  var dl=S.vehicles.map(function(v){return '<option value="'+esc(v.plate)+'">'}).join("");
   openModal('<h2>Toplu ekle</h2><form id="bulkForm" style="display:flex;flex-direction:column;gap:12px" novalidate>'+
-   '<p class="hint">Excel\'den satırları kopyalayıp yapıştırın. Sütun sırası: Tarih, Plaka, Tutar (₺), Litre, Son km. Tarih 02.12.2026 biçiminde olabilir. Son km boş bırakılabilir.</p>'+
-   '<label class="f">Satırlar<textarea id="b-text" placeholder="02.12.2026&#9;45 ATK 442&#9;23870,63&#9;265,81&#9;620154"></textarea></label>'+
+   '<p class="hint">Tarihi gün, ay ve yıl olarak ayrı kutulara yazın, yılı 2 hane girin (26). Enter\'a basınca girdiğiniz değer yerleşir ve sonraki kutuya geçilir. Plakanın bir kısmını yazıp Enter\'a basarsanız kayıtlı araç gelir. Excel\'den kopyaladığınız satırları ilk kutuya da yapıştırabilirsiniz.</p>'+
+   '<div class="tablewrap"><table class="bulk"><thead><tr><th>Tarih</th><th>Plaka</th><th>Tutar (₺)</th><th>Litre</th><th>Son km</th></tr></thead><tbody id="b-body">'+rows+'</tbody></table></div>'+
+   '<datalist id="b-plates">'+dl+'</datalist>'+
+   '<div><button type="button" class="btn" data-act="bulk-add">+ Satır ekle</button></div>'+
    '<div class="hint" id="b-info"></div><div class="err" id="b-err" role="alert"></div>'+
-   '<div class="row"><button type="button" class="btn" data-act="close">Vazgeç</button><button class="btn primary" type="submit" id="b-save" disabled>İçe aktar</button></div></form>');
+   '<div class="row"><button type="button" class="btn" data-act="close">Vazgeç</button><button class="btn primary" type="submit" id="b-save" disabled>İçe aktar</button></div></form>','wide');
 }
 
 /* ---------- veri yazma ---------- */
@@ -407,8 +481,9 @@ async function saveVehicle(){
 }
 async function runBulk(){
   var err=$("b-err"),btn=$("b-save"),info=$("b-info");
-  var r=parseBulk($("b-text").value);
+  var r=bulkRead();
   if(!r.rows.length)return;
+  if(r.bad.length){err.textContent="Kırmızı çerçeveli satırları düzeltin ya da boşaltın.";return}
   btn.disabled=true;err.textContent="";info.textContent=r.rows.length+" satır kaydediliyor…";
   var base=Date.now();
   var bad=await commit(function(){
@@ -464,18 +539,73 @@ document.addEventListener("click",function(ev){
   else if(a==="edit-vehicle"&&S.canEdit){ev.stopPropagation();openVehicle(id)}
   else if(a==="bulk"&&S.canEdit)openBulk();
   else if(a==="backup"&&S.canEdit)backup();
+  else if(a==="bulk-add"&&S.canEdit){$("b-body").insertAdjacentHTML("beforeend",bulkRow())}
   else if(a==="close")closeModal();
 });
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!modalRoot.hidden)closeModal()});
 modalRoot.addEventListener("submit",function(ev){
   ev.preventDefault();var f=ev.target;
+  if(f.id==="bulkForm"&&S.hold)return;
   if(f.id==="fuelForm")saveFuel(f);else if(f.id==="vehForm")saveVehicle();else if(f.id==="bulkForm")runBulk();
 });
 modalRoot.addEventListener("input",function(ev){
-  if(ev.target.id!=="b-text")return;
-  var r=parseBulk(ev.target.value);
-  $("b-info").textContent=r.rows.length?(r.rows.length+" satır hazır"+(r.bad.length?", "+r.bad.length+" satır okunamadı (satır "+r.bad.slice(0,6).join(", ")+(r.bad.length>6?"…":"")+")":"")+"."):(r.bad.length?"Hiçbir satır okunamadı. Sütun sırasını kontrol edin.":"");
-  $("b-save").disabled=!r.rows.length;
+  var t=ev.target;
+  if(!t.classList||!t.classList.contains("bc"))return;
+  if(t.classList.contains("bd")){
+    t.value=t.value.replace(/\D/g,"");
+    var it=ev.inputType||"";
+    if(t.value.length===2&&it.indexOf("delete")!==0&&it!=="insertFromPaste"){
+      var nx=t.closest("tr").querySelector('input[data-f="'+(Number(t.dataset.f)+1)+'"]');
+      if(nx){nx.focus();if(nx.select)nx.select()}
+    }
+  }
+  bulkCheck();
+});
+modalRoot.addEventListener("keydown",function(ev){
+  var t=ev.target;
+  if(ev.key!=="Enter"||ev.isComposing||!t.classList||!t.classList.contains("bc"))return;
+  if(t.dataset.f!=="3"){ev.preventDefault();bulkCheck();bulkNext(t);return}
+  /* Plaka kutusunda öneri listesi Enter'ı seçim için kullanabilir: önce o işlensin, sonra yan kutuya geçilsin. */
+  S.hold=true;
+  setTimeout(function(){
+    S.hold=false;
+    var m=matchPlates(t.value);
+    if(m.length===1)t.value=m[0];
+    else if(!m.length&&t.value.trim())t.value=normPlate(t.value);
+    bulkCheck();
+    if(m.length>1)$("b-info").textContent="Birden fazla araç eşleşti: "+m.slice(0,5).join(", ")+(m.length>5?"…":"")+". Plakayı tamamlayın.";
+    bulkNext(t);
+  },0);
+});
+modalRoot.addEventListener("paste",function(ev){
+  var t=ev.target;
+  if(!t.classList||!t.classList.contains("bc"))return;
+  var txt=(ev.clipboardData||window.clipboardData).getData("text");
+  if(!/[\t\n;]/.test(txt))return;
+  ev.preventDefault();
+  var lines=txt.replace(/\r/g,"").split("\n");
+  while(lines.length&&!lines[lines.length-1].trim())lines.pop();
+  var tr=t.closest("tr"),body=tr.parentNode,f0=Number(t.dataset.f);
+  var lc0=f0<=2?0:f0-2;
+  var ri=[].indexOf.call(body.children,tr),idx=0;
+  lines.forEach(function(ln){
+    var cells=ln.split(/\t|;/);
+    if(/tarih/i.test(cells[0]))return;
+    var row=body.children[ri+idx];
+    if(!row){body.insertAdjacentHTML("beforeend",bulkRow());row=body.lastElementChild}
+    var ins=row.querySelectorAll("input.bc");
+    cells.forEach(function(c,j){
+      var lc=lc0+j,val=c.trim();
+      if(lc===0){
+        var iso=parseDate(val);
+        if(iso){var q=iso.split("-");ins[0].value=q[2];ins[1].value=q[1];ins[2].value=q[0].slice(2)}
+        else{ins[0].value=val;ins[1].value="";ins[2].value=""}
+      }else if(lc===1)ins[3].value=val?normPlate(val):"";
+      else if(lc<=4)ins[lc+2].value=val;
+    });
+    idx++;
+  });
+  bulkCheck();
 });
 
 /* ---------- başlangıç ---------- */
