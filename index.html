@@ -1,7 +1,6 @@
-<!doctype html>
-<html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Mazot Takip</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -109,7 +108,6 @@ label.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(-
 .hint{color:var(--muted);font-size:12px;margin:0}
 .sortbox{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .sortbox select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 8px;font-size:13px}
-tr.tot td{font-weight:600;background:var(--soft)}
 .fdt{display:flex;gap:6px}
 label.f .fdt input{width:64px;flex:none;text-align:center;padding-left:4px;padding-right:4px}
 .dlg.wide{width:min(760px,100%)}
@@ -121,20 +119,24 @@ table.bulk{min-width:620px}
 .bulk .dt{display:flex;gap:4px}
 .bulk .dt input{width:48px;flex:none;text-align:center;padding-left:4px;padding-right:4px}
 @media (prefers-reduced-motion:no-preference){.btn,.chip{transition:border-color .15s,background .15s}}
+</style>
 
-html{color-scheme:light}body{margin:0}[hidden]{display:none!important}
-</style></head><body>
 <div class="wrap" id="app"><p class="note-box">Yükleniyor…</p></div>
 <div class="scrim" id="modal" hidden></div>
-<script type="module">window.FIREBASE_CONFIG = {
-  apiKey: "BURAYA_apiKey",
+
+<script>
+/* ===== FIREBASE AYARLARI: Firebase Console > Proje ayarları > Uygulamalarınız > Web uygulaması > firebaseConfig ===== */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBJ_UC1vfmckCI9joZ4CDn3HgDM0dDCKWc",
   authDomain: "mazottakip-e3b29.firebaseapp.com",
   projectId: "mazottakip-e3b29",
-  appId: "BURAYA_appId"
+  appId: "1:182092660613:web:104084068db1920c778eec"
 };
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,getDoc,onSnapshot,runTransaction} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+/* ===================================================================================================== */
+window.fbReady = new Promise(function(ok,fail){window.__fbOk=ok;window.__fbFail=fail});
+</script>
+<script type="application/json" id="mazot-data">{"vehicles":[{"id":"45-ATE-154","plate":"45 ATE 154","label":"TIR","startKm":511353},{"id":"45-ATU-339","plate":"45 ATU 339","label":"TIR","startKm":485210},{"id":"45-AUH-955","plate":"45 AUH 955","label":"TIR","startKm":381750},{"id":"45-L-0559","plate":"45 L 0559","label":"KIRKAYAK","startKm":646914},{"id":"35-BBR-465","plate":"35 BBR 465","label":"KIRKAYAK","startKm":602631},{"id":"45-L-3730","plate":"45 L 3730","label":"KIRKAYAK","startKm":466573},{"id":"45-ATK-442","plate":"45 ATK 442","label":"KIRKAYAK","startKm":619152},{"id":"45-AUN-386","plate":"45 AUN 386","label":"KIRKAYAK","startKm":776528},{"id":"45-L-3239","plate":"45 L 3239","label":"KIRKAYAK","startKm":850530},{"id":"45-BBF-011","plate":"45 BBF 011","label":"TIR","startKm":762558},{"id":"45-BAY-040","plate":"45 BAY 040","label":"KIRKAYAK","startKm":189648},{"id":"45-AZC-443","plate":"45 AZC 443","label":"KIRKAYAK","startKm":162225},{"id":"45-BBA-347","plate":"45 BBA 347","label":"TIR","startKm":155816}],"fuel":[{"plate":"45 ATE 154","date":"2026-12-02","tl":53051.14,"litre":590.77,"km":513021,"partial":false,"note":"","createdAt":1796597494897,"id":"fmxcfrf5eqf5w"},{"id":"fmxcgroie5fam","plate":"45 ATE 154","date":"2026-12-06","tl":78940.85,"litre":849.74,"km":515480,"partial":false,"note":"","createdAt":1796599186646},{"id":"fmxcgroiehw8c","plate":"45 ATU 339","date":"2026-12-02","tl":40667.27,"litre":452.86,"km":486490,"partial":false,"note":"","createdAt":1796599186647},{"id":"fmxcgroienn60","plate":"45 ATU 339","date":"2026-12-06","tl":86763.03,"litre":933.94,"km":489284,"partial":false,"note":"","createdAt":1796599186648},{"id":"fmxcgroieb09g","plate":"45 AUH 955","date":"2026-12-01","tl":38834.91,"litre":432.46,"km":382985,"partial":false,"note":"","createdAt":1796599186649},{"id":"fmxcgroiesfam","plate":"45 AUH 955","date":"2026-12-02","tl":42558.91,"litre":473.93,"km":384203,"partial":false,"note":"","createdAt":1796599186650},{"id":"fmxcgroie2484","plate":"45 AUH 955","date":"2026-12-05","tl":73180.12,"litre":787.73,"km":386311,"partial":false,"note":"","createdAt":1796599186651},{"id":"fmxcgroiebhof","plate":"45 L 0559","date":"2026-12-02","tl":38469.1,"litre":426.9,"km":648035,"partial":false,"note":"","createdAt":1796599186652},{"id":"fmxcgroieoa31","plate":"45 L 0559","date":"2026-12-05","tl":42707.04,"litre":458.23,"km":649258,"partial":false,"note":"","createdAt":1796599186653},{"id":"fmxcgroiee4yw","plate":"35 BBR 465","date":"2026-12-06","tl":29906.64,"litre":320.89,"km":603689,"partial":false,"note":"","createdAt":1796599186654},{"plate":"45 L 3730","date":"2026-12-02","tl":1565.94,"litre":17.38,"km":467448,"partial":true,"note":"","createdAt":1796599186655,"id":"fmxcgroierg2z"},{"id":"fmxcgroiey9d5","plate":"45 L 3730","date":"2026-12-05","tl":42574.87,"litre":457.39,"km":467800,"partial":false,"note":"","createdAt":1796599186656},{"id":"fmxcgroie883e","plate":"45 ATK 442","date":"2026-12-02","tl":23870.63,"litre":265.81,"km":620154,"partial":false,"note":"","createdAt":1796599186657},{"id":"fmxcgroie7gjj","plate":"45 ATK 442","date":"2026-12-05","tl":44090,"litre":474.6,"km":621297,"partial":false,"note":"","createdAt":1796599186658},{"id":"fmxcgroie8f2k","plate":"45 AUN 386","date":"2026-12-02","tl":18002.21,"litre":200.47,"km":777483,"partial":false,"note":"","createdAt":1796599186659},{"id":"fmxcgroie6qq4","plate":"45 AUN 386","date":"2026-12-06","tl":23300.25,"litre":250.81,"km":778178,"partial":false,"note":"","createdAt":1796599186660},{"id":"fmxcgroiej4wf","plate":"45 L 3239","date":"2026-12-02","tl":31750,"litre":353.56,"km":851662,"partial":false,"note":"","createdAt":1796599186661},{"id":"fmxcgroie41nq","plate":"45 L 3239","date":"2026-12-06","tl":42330,"litre":455.65,"km":853171,"partial":false,"note":"","createdAt":1796599186662},{"id":"fmxcgxmgzu0xw","plate":"45 BBF 011","date":"2026-12-05","tl":47694.86,"litre":513.4,"km":763788,"partial":false,"note":"","createdAt":1796599463939},{"id":"fmxcgxmgz8et0","plate":"45 BAY 040","date":"2026-12-02","tl":28374.7,"litre":315.98,"km":190617,"partial":false,"note":"","createdAt":1796599463940},{"id":"fmxcgxmgz0j35","plate":"45 BAY 040","date":"2026-12-05","tl":27430.58,"litre":295.27,"km":191611,"partial":false,"note":"","createdAt":1796599463941},{"id":"fmxcgxmgz8b8g","plate":"45 AZC 443","date":"2026-12-02","tl":28302.27,"litre":315.17,"km":163257,"partial":false,"note":"","createdAt":1796599463942},{"id":"fmxcgxmgz2au5","plate":"45 AZC 443","date":"2026-12-06","tl":3155.4,"litre":339.24,"km":164329,"partial":false,"note":"","createdAt":1796599463943},{"id":"fmxcgxmgziymh","plate":"45 BBA 347","date":"2026-12-02","tl":88343.44,"litre":983.78,"km":158653,"partial":false,"note":"","createdAt":1796599463944},{"id":"fmxcgxmgzxgm6","plate":"45 BBA 347","date":"2026-12-06","tl":100365.44,"litre":1080.36,"km":162205,"partial":false,"note":"","createdAt":1796599463945}]}</script>
+<script id="mazot-main">
 (function(){
 "use strict";
 var TR="tr-TR";
@@ -228,13 +230,13 @@ function head(){
     acts='<button class="btn primary" data-act="add-fuel">+ Yakıt ekle</button>'+
          '<button class="btn" data-act="bulk">Toplu ekle</button>'+
          '<button class="btn" data-act="add-vehicle">Araç ekle</button>'+
-         rep+'<button class="btn" data-act="backup">Yedeği indir</button><button class="btn" data-act="import">Yedekten yükle</button>';
+         rep+'<button class="btn" data-act="backup">Yedeği indir</button><button class="btn" data-act="logout">Çıkış</button>';
   }else if(S.caps){
     acts='<span class="badge">Salt okunur izleme</span>'+rep;
   }
   return '<div class="top"><div><h1>Mazot Takip</h1><div class="sub">Araç bazlı yakıt alımı ve litre/km oranı</div></div>'+
     '<div class="months"><button class="btn sq" data-act="prev" aria-label="Önceki ay">‹</button><span class="label">'+esc(monthLabel(m))+'</span><button class="btn sq" data-act="next" aria-label="Sonraki ay">›</button></div></div>'+
-    '<div class="bar-actions">'+acts+(S.user?'<span class="badge">'+esc(S.user.email||"")+'</span><button class="btn" data-act="logout">Çıkış</button>':'')+'</div>';
+    '<div class="bar-actions">'+acts+'</div>';
 }
 function strip(st){
   function c(k,v,u){return '<div><span class="k">'+k+'</span><span class="v">'+v+(u?' <span class="u">'+u+'</span>':'')+'</span></div>'}
@@ -271,21 +273,6 @@ function vehicleTable(C,rowsByPlate){
   });
   return h+'</tbody></table></div></section>';
 }
-function vehicleSummary(C){
-  var pl=S.filter;if(!pl||!C.by[pl])return "";
-  var es=C.by[pl].entries;if(!es.length)return "";
-  var ms={};es.forEach(function(e){var k=e.date.slice(0,7);(ms[k]=ms[k]||[]).push(e)});
-  var keys=Object.keys(ms).sort();
-  function row(label,st,cls,id){
-    return '<tr class="'+(cls||'')+(id?' pick':'')+'"'+(id?' data-act="month" data-id="'+id+'"':'')+'><td>'+label+'</td>'+
-      '<td class="n">'+fmtInt(st.count)+'</td><td class="n">'+fmt(st.tl)+'</td><td class="n">'+fmt(st.litre)+'</td>'+
-      '<td class="n">'+fmt(st.tlPerL)+'</td><td class="n">'+fmtInt(st.km)+'</td><td class="n">'+fmt(st.oran,3)+'</td></tr>';
-  }
-  var h='<section class="panel"><header><h2>'+esc(pl)+' · aylık özet</h2><span class="hint">Aya tıklayınca aşağıdaki hareketler o aya geçer.</span></header><div class="tablewrap"><table><thead><tr><th>Ay</th><th class="n">Alım</th><th class="n">Tutar (₺)</th><th class="n">Litre</th><th class="n">₺/L</th><th class="n">Yol (km)</th><th class="n">Ort. oran (L/km)</th></tr></thead><tbody>';
-  keys.forEach(function(k){h+=row(esc(monthLabel(k)).replace(/^./,function(c){return c.toLocaleUpperCase(TR)}),stats(ms[k]),k===S.month?'on':'',k)});
-  h+=row("Toplam",stats(es),"tot");
-  return h+'</tbody></table></div></section>';
-}
 function movementTable(C,rows){
   var list=rows.filter(function(e){return !S.filter||e.plate===S.filter}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.createdAt||0)-(a.createdAt||0)});
   var chips='<div class="chips"><button class="chip'+(S.filter?'':' on')+'" data-act="filter" data-id="">Tümü</button>';
@@ -306,19 +293,18 @@ function movementTable(C,rows){
   });
   return h+'</tbody></table></div></section>';
 }
-function authView(){
-  var h='<div class="top"><div><h1>Mazot Takip</h1><div class="sub">Araç bazlı yakıt alımı ve litre/km oranı</div></div></div>';
-  if(S.phase==="loading")return h+'<p class="note-box">Yükleniyor…</p>';
-  if(S.phase==="noaccess")return h+'<section class="panel" style="padding:20px;display:flex;flex-direction:column;gap:12px;max-width:460px"><h2>Erişim yok</h2><p class="hint">'+esc(S.user&&S.user.email||"")+' hesabının bu sayfayı görme yetkisi yok. Yönetici sizi ekleyince tekrar deneyin.</p><div><button class="btn" data-act="logout">Çıkış yap</button></div></section>';
-  return h+'<form id="loginForm" class="panel" style="padding:20px;display:flex;flex-direction:column;gap:12px;max-width:420px" novalidate>'+
-    '<h2>Giriş yapın</h2>'+
-    '<label class="f">E-posta<input id="l-mail" type="email" autocomplete="username" inputmode="email" autocapitalize="off"></label>'+
-    '<label class="f">Şifre<input id="l-pw" type="password" autocomplete="current-password"></label>'+
-    '<div class="err" id="l-err" role="alert"></div>'+
-    '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between"><button type="button" class="link" data-act="reset">Şifremi unuttum</button><button class="btn primary" type="submit" id="l-go">Giriş yap</button></div></form>';
+function loginHtml(){
+  return '<div class="top"><div><h1>Mazot Takip</h1><div class="sub">Devam etmek için giriş yapın</div></div></div>'+
+  '<section class="panel" style="max-width:380px"><form id="loginForm" style="display:flex;flex-direction:column;gap:12px;padding:16px" novalidate>'+
+  '<label class="f">E-posta<input id="l-mail" type="email" autocomplete="username"></label>'+
+  '<label class="f">Şifre<input id="l-pass" type="password" autocomplete="current-password"></label>'+
+  '<div class="err" id="l-err" role="alert"></div>'+
+  '<button class="btn primary" type="submit" id="l-btn">Giriş yap</button></form></section>';
 }
 function render(){
-  if(S.phase!=="ready"){app.innerHTML=authView();return}
+  if(S.fbErr){app.innerHTML='<section class="panel empty"><h2>Firebase bağlantısı kurulamadı</h2><p>'+esc(S.fbErr)+'</p></section>';return}
+  if(!S.fbReady){app.innerHTML='<p class="note-box">Yükleniyor…</p>';return}
+  if(!S.user){app.innerHTML=loginHtml();return}
   var C=S.C=compute(),ready=S.vOk&&S.fOk;
   if(!S.month&&ready){
     var now=ymd(new Date()).slice(0,7);
@@ -339,7 +325,7 @@ function render(){
       rowsByPlate[pl]={entries:es,s:stats(es)};all=all.concat(es);
     });
     S.order=sortedPlates(C,rowsByPlate);
-    h+=strip(stats(all))+vehicleTable(C,rowsByPlate)+vehicleSummary(C)+movementTable(C,all)+
+    h+=strip(stats(all))+vehicleTable(C,rowsByPlate)+movementTable(C,all)+
       '<p class="foot">Oran, alınan litrenin önceki alımdan bu yana yapılan km\'ye bölünmesidir (L/km). Ara alım olarak işaretlenen küçük dolumlar orana ve alım sayısına katılmaz, tutar ve litre toplamlarına katılır. Aylık oran, o ayki alım oranlarının ortalamasıdır. “Yüksek” etiketi, aracın kendi ortalamasının %15 üstündeki alımları gösterir.</p>';
   }
   app.innerHTML=h;
@@ -507,32 +493,83 @@ function openBulk(){
    '<div class="row"><button type="button" class="btn" data-act="close">Vazgeç</button><button class="btn primary" type="submit" id="b-save" disabled>İçe aktar</button></div></form>','wide');
 }
 
-/* ---------- veri yazma ---------- */
-/* Veriler sayfanın içinde (mazot-data) durur. Her değişiklikte sayfa bütün olarak yeniden yayınlanır. */
+/* ---------- veri yazma (Firebase Firestore) ---------- */
+var SEED={vehicles:[],fuel:[]},FB=null,unsubs=[];
 function errText(e){
-  if(e&&e.code==="conflict")return "Sayfa başka bir yerden değişmiş ve yenilendi. Değişikliği yeniden girin.";
-  if(e&&(e.code==="not_granted"||e.code==="not_writer"||e.code==="permission-denied"))return "Bu sayfayı değiştirme yetkiniz yok.";
+  var c=e&&e.code;
+  if(c==="permission-denied")return "İzin yok: Firestore kurallarını ve giriş yaptığınız e-postayı kontrol edin.";
+  if(c==="unavailable")return "Bağlantı yok, kaydedilemedi.";
+  if(c==="not_granted")return "Önce giriş yapın.";
+  if(c==="auth/invalid-credential"||c==="auth/wrong-password"||c==="auth/user-not-found"||c==="auth/invalid-login-credentials")return "E-posta ya da şifre hatalı.";
+  if(c==="auth/invalid-email")return "E-posta adresi geçersiz.";
+  if(c==="auth/too-many-requests")return "Çok fazla deneme yapıldı, biraz bekleyin.";
+  if(c==="auth/operation-not-allowed")return "Firebase'de E-posta/Şifre girişi açık değil.";
   return (e&&e.message)?e.message:"Kaydedilemedi, biraz sonra tekrar deneyin.";
 }
 function newId(){return "f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function clean(o){return JSON.parse(JSON.stringify(o))}
+function withTimeout(p){
+  return new Promise(function(res,rej){
+    var t=setTimeout(function(){S.msg="Bağlantı yavaş: kayıt bağlantı gelince otomatik gönderilecek.";res()},15000);
+    p.then(function(){clearTimeout(t);res()},function(e){clearTimeout(t);rej(e)});
+  });
+}
+async function writeOps(ops){
+  for(var i=0;i<ops.length;i+=400){
+    var bt=FB.writeBatch(FB.db);
+    ops.slice(i,i+400).forEach(function(o){
+      var r=FB.doc(FB.db,o[1],o[2]);
+      if(o[0]==="del")bt.delete(r);else bt.set(r,o[3]);
+    });
+    await withTimeout(bt.commit());
+  }
+}
 async function commit(mutate){
   var snap=JSON.stringify([S.vehicles,S.fuel]);
   try{
-    if(!S.canEdit)throw {code:"not_granted"};
-    var ref=doc(db,"mazot","data");
-    await runTransaction(db,async function(tx){
-      var d=await tx.get(ref),cur=d.exists()?d.data():{};
-      S.vehicles=Array.isArray(cur.vehicles)?cur.vehicles:[];
-      S.fuel=Array.isArray(cur.fuel)?cur.fuel:[];
-      mutate();
-      tx.set(ref,{vehicles:S.vehicles,fuel:S.fuel});
+    if(!FB||!S.user)throw {code:"not_granted"};
+    var oldV={},oldF={};
+    S.vehicles.forEach(function(v){oldV[v.id||plateId(v.plate)]=JSON.stringify(v)});
+    S.fuel.forEach(function(f){oldF[f.id]=JSON.stringify(f)});
+    mutate();
+    var ops=[],sv={},sf={};
+    S.vehicles.forEach(function(v){
+      var had=!!v.id;v.id=v.id||plateId(v.plate);sv[v.id]=1;
+      if(!had||oldV[v.id]!==JSON.stringify(v))ops.push(["set","vehicles",v.id,clean(v)]);
     });
+    S.fuel.forEach(function(f){
+      sf[f.id]=1;
+      if(oldF[f.id]!==JSON.stringify(f))ops.push(["set","fuel",f.id,clean(f)]);
+    });
+    Object.keys(oldV).forEach(function(k){if(!sv[k])ops.push(["del","vehicles",k])});
+    Object.keys(oldF).forEach(function(k){if(!sf[k])ops.push(["del","fuel",k])});
+    if(ops.length)await writeOps(ops);
     return null;
   }catch(e){
     var o=JSON.parse(snap);S.vehicles=o[0];S.fuel=o[1];
     return errText(e);
   }
 }
+async function startSync(){
+  try{
+    var snap=await FB.getDoc(FB.doc(FB.db,"meta","seed"));
+    if(!snap.exists()){
+      /* ilk girişte sayfanın içindeki mevcut kayıtlar bir kereliğine Firebase'e aktarılır */
+      var ops=[];
+      SEED.vehicles.forEach(function(v){ops.push(["set","vehicles",v.id||plateId(v.plate),clean(Object.assign({id:v.id||plateId(v.plate)},v))])});
+      SEED.fuel.forEach(function(f){ops.push(["set","fuel",f.id,clean(f)])});
+      ops.push(["set","meta","seed",{at:Date.now(),fuel:SEED.fuel.length,vehicles:SEED.vehicles.length}]);
+      await writeOps(ops);
+    }
+  }catch(e){S.err=errText(e);render();return}
+  unsubs.push(FB.onSnapshot(FB.collection(FB.db,"vehicles"),function(qs){
+    S.vehicles=qs.docs.map(function(d){return d.data()});S.vOk=true;render();
+  },function(e){S.err=errText(e);render()}));
+  unsubs.push(FB.onSnapshot(FB.collection(FB.db,"fuel"),function(qs){
+    S.fuel=qs.docs.map(function(d){return d.data()});S.fOk=true;render();
+  },function(e){S.err=errText(e);render()}));
+}
+
 async function saveFuel(form){
   var id=form.dataset.id,err=$("f-err"),btn=$("f-save");
   var ds=bulkDate([$("f-d").value.trim(),$("f-m").value.trim(),$("f-y").value.trim()]);
@@ -556,7 +593,7 @@ async function saveFuel(form){
   btn.disabled=true;err.textContent="Kaydediliyor…";
   var bad=await commit(function(){
     if(!S.vehicles.some(function(v){return v.plate===plate}))S.vehicles.push({id:plateId(plate),plate:plate,label:"",startKm:null});
-    if(old){var i=S.fuel.findIndex(function(f){return f.id===id});data.id=id;if(i<0)S.fuel.push(data);else S.fuel[i]=data}
+    if(old){var i=S.fuel.indexOf(old);data.id=id;S.fuel[i]=data}
     else{data.id=newId();S.fuel.push(data)}
   });
   if(bad){err.textContent=bad;btn.disabled=false;return}
@@ -574,7 +611,7 @@ async function saveVehicle(){
   btn.disabled=true;err.textContent="Kaydediliyor…";
   var rec={id:plateId(plate),plate:plate,label:$("v-label").value.trim(),startKm:km};
   var bad=await commit(function(){
-    var vi=S.vehicles.findIndex(function(v){return v.plate===plate});if(vi>-1)S.vehicles[vi]=rec;else S.vehicles.push(rec);
+    if(exists)S.vehicles[S.vehicles.indexOf(exists)]=rec;else S.vehicles.push(rec);
   });
   if(bad){err.textContent=bad;btn.disabled=false;return}
   closeModal();render();
@@ -605,30 +642,13 @@ async function delFuel(id){
   S.msg=bad;S.confirmDel=null;render();
 }
 
-function downloadBlob(blob,name){
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
-  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},3000);
-}
-function flash(m){S.msg=m;render();setTimeout(function(){S.msg=null;render()},8000)}
 function backup(){
-  downloadBlob(new Blob([JSON.stringify({vehicles:S.vehicles,fuel:S.fuel},null,1)],{type:"application/json"}),"Mazot Takip yedek "+ymd(new Date())+".json");
-  flash("Yedek dosyası indirildi.");
-}
-function importFile(){
-  var inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";
-  inp.onchange=async function(){
-    var f=inp.files[0];if(!f)return;
-    var nv=0,nf=0,d;
-    try{d=JSON.parse(await f.text());if(!Array.isArray(d.vehicles)||!Array.isArray(d.fuel))throw 0}catch(e){flash("Dosya okunamadı. Daha önce indirilen bir yedek dosyası seçin.");return}
-    var bad=await commit(function(){
-      var kp={},ki={};nv=0;nf=0;
-      S.vehicles.forEach(function(v){kp[v.plate]=1});S.fuel.forEach(function(x){ki[x.id]=1});
-      d.vehicles.forEach(function(v){if(v&&v.plate&&!kp[v.plate]){kp[v.plate]=1;S.vehicles.push(v);nv++}});
-      d.fuel.forEach(function(x){if(x&&x.id&&x.plate&&x.date&&!ki[x.id]){ki[x.id]=1;S.fuel.push(x);nf++}});
-    });
-    flash(bad||("Yedekten "+nv+" araç, "+nf+" yakıt kaydı eklendi."));
-  };
-  inp.click();
+  var name="Mazot Takip yedek "+ymd(new Date())+".json";
+  var blob=new Blob([JSON.stringify({vehicles:S.vehicles,fuel:S.fuel},null,1)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  S.msg="Yedek dosyası indirildi. Drive'a yükleyebilirsiniz.";render();
+  setTimeout(function(){S.msg=null;render()},8000);
 }
 
 /* ---------- PDF rapor ---------- */
@@ -755,7 +775,6 @@ document.addEventListener("click",function(ev){
   if(a==="prev"){S.month=shift(S.month||ymd(new Date()).slice(0,7),-1);S.confirmDel=null;render()}
   else if(a==="next"){S.month=shift(S.month||ymd(new Date()).slice(0,7),1);S.confirmDel=null;render()}
   else if(a==="filter"){S.filter=(id&&S.filter!==id)?id:null;render()}
-  else if(a==="month"){S.month=id;S.confirmDel=null;render()}
   else if(a==="add-fuel"&&S.canEdit)openFuel(null);
   else if(a==="edit-fuel"&&S.canEdit){var e=S.fuel.filter(function(f){return f.id===id})[0];if(e)openFuel(e)}
   else if(a==="del-fuel"&&S.canEdit){S.confirmDel=id;render()}
@@ -765,15 +784,19 @@ document.addEventListener("click",function(ev){
   else if(a==="edit-vehicle"&&S.canEdit){ev.stopPropagation();openVehicle(id)}
   else if(a==="bulk"&&S.canEdit)openBulk();
   else if(a==="backup"&&S.canEdit)backup();
-  else if(a==="import"&&S.canEdit)importFile();
-  else if(a==="logout")signOut(auth);
-  else if(a==="reset")resetPw();
+  else if(a==="logout"&&FB){FB.signOut(FB.auth)}
   else if(a==="report")makeReport();
   else if(a==="bulk-add"&&S.canEdit){$("b-body").insertAdjacentHTML("beforeend",bulkRow())}
   else if(a==="close")closeModal();
 });
 document.addEventListener("change",function(ev){
   if(ev.target&&ev.target.id==="sortSel"){S.sort=ev.target.value;try{localStorage.setItem("mazot-sort",S.sort)}catch(e){}render()}
+});
+document.addEventListener("submit",function(ev){
+  if(ev.target.id!=="loginForm")return;
+  ev.preventDefault();
+  var bt=$("l-btn"),er=$("l-err");bt.disabled=true;er.textContent="Giriş yapılıyor…";
+  FB.signInWithEmailAndPassword(FB.auth,$("l-mail").value.trim(),$("l-pass").value).catch(function(e){er.textContent=errText(e);bt.disabled=false});
 });
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!modalRoot.hidden)closeModal()});
 modalRoot.addEventListener("submit",function(ev){
@@ -864,65 +887,42 @@ modalRoot.addEventListener("paste",function(ev){
   bulkCheck();
 });
 
-/* ---------- giriş ve veri ---------- */
-var FIREBASE_CONFIG={
-  apiKey:"AIzaSyBJ_UC1vfmckCI9joZ4CDn3HgDM0dDCKWc",
-  authDomain:"mazottakip-e3b29.firebaseapp.com",
-  projectId:"mazottakip-e3b29",
-  storageBucket:"mazottakip-e3b29.firebasestorage.app",
-  messagingSenderId:"182092660613",
-  appId:"1:182092660613:web:104084068db1920c778eec"
-};
-var fbApp=initializeApp(FIREBASE_CONFIG),auth=getAuth(fbApp),db=getFirestore(fbApp),unsubData=null;
-function lc(x){return String(x||"").toLowerCase().trim()}
-function authErr(e){
-  var c=e&&e.code;
-  if(c==="auth/invalid-credential"||c==="auth/wrong-password"||c==="auth/user-not-found"||c==="auth/invalid-login-credentials")return "E-posta ya da şifre hatalı.";
-  if(c==="auth/invalid-email")return "E-posta adresi geçersiz.";
-  if(c==="auth/too-many-requests")return "Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.";
-  if(c==="auth/network-request-failed")return "İnternet bağlantısı yok ya da zayıf.";
-  if(c==="auth/unauthorized-domain")return "Bu adres Firebase'de yetkili alan adları arasında değil.";
-  return "Giriş yapılamadı, biraz sonra tekrar deneyin.";
-}
-async function resetPw(){
-  var em=$("l-mail")?$("l-mail").value.trim():"",er=$("l-err");
-  if(!em){er.textContent="Önce e-posta adresinizi yazın.";return}
-  try{await sendPasswordResetEmail(auth,em)}catch(e){if(e&&e.code==="auth/invalid-email"){er.textContent=authErr(e);return}}
-  er.textContent="Bu e-posta kayıtlıysa şifre sıfırlama bağlantısı gönderildi.";
-}
-document.addEventListener("submit",async function(ev){
-  if(!ev.target||ev.target.id!=="loginForm")return;
-  ev.preventDefault();
-  var em=$("l-mail").value.trim(),pw=$("l-pw").value,er=$("l-err"),b=$("l-go");
-  if(!em||!pw){er.textContent="E-posta ve şifre girin.";return}
-  b.disabled=true;er.textContent="Giriş yapılıyor…";
-  try{await signInWithEmailAndPassword(auth,em,pw)}catch(e){er.textContent=authErr(e);b.disabled=false}
-});
+/* ---------- başlangıç ---------- */
 function boot(){
   try{var sv=localStorage.getItem("mazot-sort");if(sv&&SORTS.some(function(o){return o[0]===sv}))S.sort=sv}catch(e){}
-  S.caps=true;S.phase="loading";render();
-}
-boot();
-onAuthStateChanged(auth,async function(u){
-  S.user=u;
-  if(unsubData){unsubData();unsubData=null}
-  S.vehicles=[];S.fuel=[];S.vOk=false;S.fOk=false;S.canEdit=false;S.month=null;S.filter=null;
-  if(!u){S.phase="login";render();return}
-  S.phase="loading";render();
   try{
-    var r=await getDoc(doc(db,"config","roles")),d=r.exists()?r.data():{},em=lc(u.email);
-    var ed=(d.editors||[]).map(lc),vw=(d.viewers||[]).map(lc);
-    if(ed.indexOf(em)>-1)S.canEdit=true;
-    else if(vw.indexOf(em)<0){S.phase="noaccess";render();return}
-  }catch(e){S.phase="noaccess";render();return}
-  unsubData=onSnapshot(doc(db,"mazot","data"),function(snap){
-    var d=snap.exists()?snap.data():{};
-    S.vehicles=Array.isArray(d.vehicles)?d.vehicles:[];
-    S.fuel=Array.isArray(d.fuel)?d.fuel:[];
-    S.vOk=true;S.fOk=true;S.phase="ready";render();
-  },function(){S.phase="noaccess";render()});
-});
+    var d=JSON.parse($("mazot-data").textContent);
+    SEED={vehicles:Array.isArray(d.vehicles)?d.vehicles:[],fuel:Array.isArray(d.fuel)?d.fuel:[]};
+  }catch(e){}
+  render();
+}
+async function init(){
+  boot();
+  try{FB=await window.fbReady}catch(e){S.fbErr=(e&&e.message)||"Firebase başlatılamadı.";render();return}
+  S.fbReady=true;S.caps=true;
+  FB.onAuthStateChanged(FB.auth,function(user){
+    unsubs.forEach(function(u){u()});unsubs=[];
+    S.user=user||null;S.canEdit=!!user;S.vOk=false;S.fOk=false;S.vehicles=[];S.fuel=[];S.err=null;S.msg=null;
+    render();
+    if(user)startSync();
+  });
+}
+init();
 })();
+</script>
 
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,doc,getDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+try{
+  var cfg=window.FIREBASE_CONFIG||{};
+  if(!cfg.apiKey||String(cfg.apiKey).indexOf("BURAYA")===0||!cfg.projectId||String(cfg.projectId).indexOf("BURAYA")===0)
+    throw new Error("Dosyanın başındaki FIREBASE_CONFIG bölümüne Firebase ayarlarınızı yapıştırın.");
+  var app=initializeApp(cfg);
+  window.__fbOk({db:getFirestore(app),auth:getAuth(app),collection:collection,doc:doc,getDoc:getDoc,onSnapshot:onSnapshot,writeBatch:writeBatch,
+    onAuthStateChanged:onAuthStateChanged,signInWithEmailAndPassword:signInWithEmailAndPassword,signOut:signOut});
+}catch(e){window.__fbFail(e)}
 </script>
 </body></html>
