@@ -791,7 +791,7 @@ function reportPages(month){
   rows.forEach(function(r){if(r.vals.length>n)n=r.vals.length});
   var t=new Date();
   title(monName(month)+" — 1 km'de yakıt tüketimi (en çok yakandan en aza)");
-  cx.fillStyle="#333";cx.font="15px "+FONT;cx.textAlign="left";cx.textBaseline="top";
+  cx.fillStyle="#000";cx.font="bold 15px "+FONT;cx.textAlign="left";cx.textBaseline="top";
   cx.fillText("Toplam tutar: "+fmt(D.st.tl)+" ₺   ·   Toplam litre: "+fmt(D.st.litre)+" L   ·   Yol: "+fmtInt(D.st.km)+" km   ·   Alım: "+fmtInt(D.st.count)+"   ·   Ort. litre fiyatı: "+fmt(D.st.tlPerL)+" ₺/L",M,y);
   y+=30;
   var cw=130,aw=100,nw=110,vw=Math.min(72,Math.floor((W-2*M-cw-aw-nw)/n)),vs=vw<56?12:15;
@@ -806,10 +806,10 @@ function reportPages(month){
     var x=M;cell(x,cw,pid(r.plate),{bold:true,align:"left",bg:"#f2f2f2"});x+=cw;
     cell(x,aw,f3(r.avg),{bold:true,color:"#b00000"});x+=aw;
     for(var i=0;i<n;i++){
-      if(i<r.vals.length)cell(x,vw,f3(r.vals[i]),{bg:"#ffff00",color:"#1a5c1a",size:vs});else cell(x,vw,"");
+      if(i<r.vals.length)cell(x,vw,f3(r.vals[i]),{bg:"#ffff99",bold:true,size:vs});else cell(x,vw,"");
       x+=vw;
     }
-    cell(x,nw,String(r.count),{bold:true,color:"#b00000"});y+=RH;
+    cell(x,nw,String(r.count),{bold:true});y+=RH;
   });
   y+=30;
   title("Araçların aylık yakıt ortalaması (1 km'de litre), son "+D.months.length+" ay");
@@ -821,17 +821,17 @@ function reportPages(month){
   });
   function hdr2(){
     var x=M;cell(x,cw,"");x+=cw;
-    ms.forEach(function(k){cell(x,mw,monName(k),{bold:true,color:"#1f3a8a",size:mw<100?12:13,bg:k===month?"#dbe6ff":"#fff"});x+=mw});y+=RH;
+    ms.forEach(function(k){cell(x,mw,monName(k),{bold:true,size:mw<100?12:13,bg:k===month?"#dbe6ff":"#fff"});x+=mw});y+=RH;
   }
   hdr2();
   r2.forEach(function(r){
     if(y+RH>H-M){newPage();hdr2()}
     var x=M;cell(x,cw,pid(r.plate),{bold:true,align:"left",bg:"#f2f2f2"});x+=cw;
-    ms.forEach(function(k){cell(x,mw,r.pm[k]!=null?f3(r.pm[k]):"",{color:"#7a4a00",bg:k===month?"#eef3ff":"#fff"});x+=mw});y+=RH;
+    ms.forEach(function(k){cell(x,mw,r.pm[k]!=null?f3(r.pm[k]):"",{bold:true,bg:k===month?"#eef3ff":"#fff"});x+=mw});y+=RH;
   });
   y+=16;
   if(y+30>H-M)newPage();
-  cx.fillStyle="#555";cx.font="13px "+FONT;cx.textAlign="left";cx.textBaseline="top";
+  cx.fillStyle="#000";cx.font="bold 13px "+FONT;cx.textAlign="left";cx.textBaseline="top";
   cx.fillText("Değerler litre/km'dir. Her hücre bir yakıt alımının, önceki alımdan bu yana yapılan km'ye oranıdır. Ara alımlar oran hesabına katılmaz.",M,y);
   cx.fillText("Rapor tarihi: "+pad(t.getDate())+"."+pad(t.getMonth()+1)+"."+t.getFullYear(),M,y+18);
   return pages;
