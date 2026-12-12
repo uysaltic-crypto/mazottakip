@@ -5,6 +5,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style id="mazot-style">
+/* Rapor yazdırma: yalnızca rapor sayfaları kağıda çıkar. */
+#printArea{display:none}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body.printing{margin:0!important;padding:0!important;background:#fff!important}
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing>#printArea{display:block}
+  #printArea img{display:block;width:100%;max-width:100%;max-height:99vh;object-fit:contain;break-after:page}
+  #printArea img:last-child{break-after:auto}
+}
 /* Layout: ay seçici + özet şeridi, araç bazlı tablo, altta tarih sıralı yakıt hareketleri.
    Plaka rozeti ve litre/km oranı bu işin kendi dili. */
 :root{
@@ -846,9 +856,40 @@ function buildPdf(pages){
   var out=new Uint8Array(pos),o=0;chunks.forEach(function(c){out.set(c,o);o+=c.length});
   return out;
 }
+/* Bilgisayarda rapor indirilmez, yazıcı penceresi açılır. Telefon ve tablette indirme sürer. */
+function isComputer(){
+  var ua=navigator.userAgent;
+  if(/Android|iPhone|iPad|iPod|Mobi/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return false;
+  return !!(window.matchMedia&&window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+}
+function clearPrint(){
+  var box=$("printArea");if(!box)return;
+  box.remove();document.body.classList.remove("printing");
+  document.title="Mazot Takip";
+}
+async function printReport(month,title){
+  clearPrint();
+  var box=document.createElement("div");box.id="printArea";
+  var imgs=reportPages(month).map(function(c){
+    var img=new Image();img.src=c.toDataURL("image/png");box.appendChild(img);return img;
+  });
+  await Promise.all(imgs.map(function(img){
+    return new Promise(function(ok,fail){if(img.complete)ok();else{img.onload=ok;img.onerror=fail}});
+  }));
+  clearPrint();
+  document.body.appendChild(box);document.body.classList.add("printing");
+  document.title=title; /* "PDF olarak kaydet" seçilirse dosya adı bu olur */
+  window.print();
+}
+window.addEventListener("afterprint",clearPrint);
 async function makeReport(){
   var rm=S.month||ymd(new Date()).slice(0,7);
   var name="Mazot Takip Rapor "+rm+".pdf",bytes;
+  if(!S.dl&&isComputer()&&window.print){
+    try{await printReport(rm,name.replace(/\.pdf$/,""))}
+    catch(e){clearPrint();S.msg="Rapor yazdırılamadı.";render();setTimeout(function(){S.msg=null;render()},8000)}
+    return;
+  }
   try{bytes=buildPdf(reportPages(rm))}catch(e){S.msg="Rapor hazırlanamadı.";render();return}
   try{
     if(S.dl){await S.dl.save({filename:name,data:bytes});S.msg="PDF rapor kaydedildi."}
