@@ -765,7 +765,7 @@ function reportData(month){
     Object.keys(pm).forEach(function(k){pm[k]=pm[k].reduce(function(a,b){return a+b},0)/pm[k].length});
     var om=os.filter(function(e){return e.date.slice(0,7)===month});
     if(om.length){
-      rows1.push({plate:pl,vals:om.map(function(e){return e.oran}),
+      rows1.push({plate:pl,vals:om.map(function(e){return e.oran}),days:om.map(function(e){return e.date.slice(8,10)+"."+e.date.slice(5,7)}),
         avg:om.reduce(function(a,e){return a+e.oran},0)/om.length,
         count:es.filter(function(e){return !e.partial&&e.date.slice(0,7)===month}).length});
     }
@@ -778,9 +778,10 @@ function reportPages(month){
   var pages=[],cv,cx,y;
   function newPage(){cv=document.createElement("canvas");cv.width=W;cv.height=H;cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,W,H);pages.push(cv);y=M}
   function cell(x,w,txt,o){
-    o=o||{};cx.fillStyle=o.bg||"#fff";cx.fillRect(x,y,w,RH);
-    cx.strokeStyle="#888";cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,w,RH);
-    if(txt){cx.fillStyle=o.color||"#000";cx.font=(o.bold?"bold ":"")+(o.size||15)+"px "+FONT;cx.textBaseline="middle";cx.textAlign=o.align||"center";cx.fillText(txt,o.align==="left"?x+8:x+w/2,y+RH/2+1)}
+    o=o||{};var h=o.h||RH;cx.fillStyle=o.bg||"#fff";cx.fillRect(x,y,w,h);
+    cx.strokeStyle="#888";cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,w,h);
+    if(txt){cx.fillStyle=o.color||"#000";cx.font=(o.bold?"bold ":"")+(o.size||15)+"px "+FONT;cx.textBaseline="middle";cx.textAlign=o.align||"center";cx.fillText(txt,o.align==="left"?x+8:x+w/2,y+(o.top?28:h/2+1));
+      if(o.top){cx.font="bold "+(w<40?10:12)+"px "+FONT;cx.fillText(o.top,x+w/2,y+11)}}
   }
   function title(t){if(y+RH*3>H-M)newPage();cx.fillStyle="#000";cx.font="bold 19px "+FONT;cx.textAlign="left";cx.textBaseline="top";cx.fillText(t,M,y);y+=36}
   function pid(p){return p.replace(/\s+/g,"")}
@@ -794,7 +795,7 @@ function reportPages(month){
   cx.fillStyle="#000";cx.font="bold 15px "+FONT;cx.textAlign="left";cx.textBaseline="top";
   cx.fillText("Toplam tutar: "+fmt(D.st.tl)+" ₺   ·   Toplam litre: "+fmt(D.st.litre)+" L   ·   Yol: "+fmtInt(D.st.km)+" km   ·   Alım: "+fmtInt(D.st.count)+"   ·   Ort. litre fiyatı: "+fmt(D.st.tlPerL)+" ₺/L",M,y);
   y+=30;
-  var cw=130,aw=100,nw=110,vw=Math.min(72,Math.floor((W-2*M-cw-aw-nw)/n)),vs=vw<56?12:15;
+  var DH=40,cw=130,aw=100,nw=110,vw=Math.min(72,Math.floor((W-2*M-cw-aw-nw)/n)),vs=vw<56?12:15;
   function hdr1(){
     var x=M;cell(x,cw,"");x+=cw;cell(x,aw,"Ortalama",{bold:true,size:13});x+=aw;
     for(var i=0;i<n;i++){cell(x,vw,"");x+=vw}
@@ -802,14 +803,14 @@ function reportPages(month){
   }
   hdr1();
   rows.forEach(function(r){
-    if(y+RH>H-M){newPage();hdr1()}
-    var x=M;cell(x,cw,pid(r.plate),{bold:true,align:"left",bg:"#f2f2f2"});x+=cw;
-    cell(x,aw,f3(r.avg),{bold:true,color:"#b00000"});x+=aw;
+    if(y+DH>H-M){newPage();hdr1()}
+    var x=M,h=DH;cell(x,cw,pid(r.plate),{h:h,bold:true,align:"left",bg:"#f2f2f2"});x+=cw;
+    cell(x,aw,f3(r.avg),{h:h,bold:true,color:"#b00000"});x+=aw;
     for(var i=0;i<n;i++){
-      if(i<r.vals.length)cell(x,vw,f3(r.vals[i]),{bg:"#ffff99",bold:true,size:vs});else cell(x,vw,"");
+      if(i<r.vals.length)cell(x,vw,f3(r.vals[i]),{h:h,bg:"#ffff99",bold:true,size:vs,top:r.days[i]});else cell(x,vw,"",{h:h});
       x+=vw;
     }
-    cell(x,nw,String(r.count),{bold:true});y+=RH;
+    cell(x,nw,String(r.count),{h:h,bold:true});y+=DH;
   });
   y+=30;
   title("Araçların aylık yakıt ortalaması (1 km'de litre), son "+D.months.length+" ay");
