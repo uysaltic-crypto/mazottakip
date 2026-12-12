@@ -765,7 +765,7 @@ function reportData(month){
     Object.keys(pm).forEach(function(k){pm[k]=pm[k].reduce(function(a,b){return a+b},0)/pm[k].length});
     var om=os.filter(function(e){return e.date.slice(0,7)===month});
     if(om.length){
-      rows1.push({plate:pl,vals:om.map(function(e){return e.oran}),days:om.map(function(e){return e.date.slice(8,10)+"."+e.date.slice(5,7)}),
+      rows1.push({plate:pl,vals:om.map(function(e){return e.oran}),days:om.map(function(e){return e.date.slice(8,10)}),
         avg:om.reduce(function(a,e){return a+e.oran},0)/om.length,
         count:es.filter(function(e){return !e.partial&&e.date.slice(0,7)===month}).length});
     }
@@ -780,8 +780,9 @@ function reportPages(month){
   function cell(x,w,txt,o){
     o=o||{};var h=o.h||RH;cx.fillStyle=o.bg||"#fff";cx.fillRect(x,y,w,h);
     cx.strokeStyle="#888";cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,w,h);
-    if(txt){cx.fillStyle=o.color||"#000";cx.font=(o.bold?"bold ":"")+(o.size||15)+"px "+FONT;cx.textBaseline="middle";cx.textAlign=o.align||"center";cx.fillText(txt,o.align==="left"?x+8:x+w/2,y+(o.top?28:h/2+1));
-      if(o.top){cx.font="bold "+(w<40?10:12)+"px "+FONT;cx.fillText(o.top,x+w/2,y+11)}}
+    if(txt){cx.fillStyle=o.color||"#000";cx.font=(o.bold?"bold ":"")+(o.size||15)+"px "+FONT;cx.textBaseline="middle";cx.textAlign=o.align||"center";cx.fillText(txt,o.align==="left"?x+8:x+w/2,y+(o.top?36:h/2+1));
+      if(o.top){cx.fillStyle="#000";cx.fillRect(x,y,w+1,23);
+        cx.fillStyle="#fff";cx.font="bold 15px "+FONT;cx.fillText(o.top,x+w/2,y+12)}}
   }
   function title(t){if(y+RH*3>H-M)newPage();cx.fillStyle="#000";cx.font="bold 19px "+FONT;cx.textAlign="left";cx.textBaseline="top";cx.fillText(t,M,y);y+=36}
   function pid(p){return p.replace(/\s+/g,"")}
@@ -795,7 +796,7 @@ function reportPages(month){
   cx.fillStyle="#000";cx.font="bold 15px "+FONT;cx.textAlign="left";cx.textBaseline="top";
   cx.fillText("Toplam tutar: "+fmt(D.st.tl)+" ₺   ·   Toplam litre: "+fmt(D.st.litre)+" L   ·   Yol: "+fmtInt(D.st.km)+" km   ·   Alım: "+fmtInt(D.st.count)+"   ·   Ort. litre fiyatı: "+fmt(D.st.tlPerL)+" ₺/L",M,y);
   y+=30;
-  var DH=40,cw=130,aw=100,nw=110,vw=Math.min(72,Math.floor((W-2*M-cw-aw-nw)/n)),vs=vw<56?12:15;
+  var DH=48,cw=130,aw=100,nw=110,vw=Math.min(72,Math.floor((W-2*M-cw-aw-nw)/n)),vs=vw<56?12:15;
   function hdr1(){
     var x=M;cell(x,cw,"");x+=cw;cell(x,aw,"Ortalama",{bold:true,size:13});x+=aw;
     for(var i=0;i<n;i++){cell(x,vw,"");x+=vw}
