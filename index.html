@@ -774,13 +774,13 @@ function reportData(month){
   return {rows1:rows1,rows2:rows2,months:ms,month:month,st:stats(sel)};
 }
 function reportPages(month){
-  var D=reportData(month),W=1240,H=1754,M=60,RH=30,FONT='Arial,"Liberation Sans",Helvetica,sans-serif';
+  var D=reportData(month),W=1240,H=1754,M=60,RH=34,FONT='Arial,"Liberation Sans",Helvetica,sans-serif';
   var pages=[],cv,cx,y;
   function newPage(){cv=document.createElement("canvas");cv.width=W;cv.height=H;cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,W,H);pages.push(cv);y=M}
   function cell(x,w,txt,o){
     o=o||{};var h=o.h||RH;cx.fillStyle=o.bg||"#fff";cx.fillRect(x,y,w,h);
     cx.strokeStyle="#888";cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,w,h);
-    if(txt){cx.fillStyle=o.color||"#000";cx.font=(o.bold?"bold ":"")+(o.size||15)+"px "+FONT;cx.textBaseline="middle";cx.textAlign=o.align||"center";cx.fillText(txt,o.align==="left"?x+8:x+w/2,y+(o.top?36:h/2+1));
+    if(txt){cx.fillStyle=o.color||"#000";cx.font=(o.bold?"bold ":"")+(o.size||15)+"px "+FONT;cx.textBaseline="middle";cx.textAlign=o.align||"center";cx.fillText(txt,o.align==="left"?x+8:x+w/2,y+(o.top?40:h/2+1));
       if(o.top){cx.fillStyle="#000";cx.fillRect(x,y,w+1,23);
         cx.fillStyle="#fff";cx.font="bold 15px "+FONT;cx.fillText(o.top,x+w/2,y+12)}}
   }
@@ -793,10 +793,11 @@ function reportPages(month){
   rows.forEach(function(r){if(r.vals.length>n)n=r.vals.length});
   var t=new Date();
   title(monName(month)+" — 1 km'de yakıt tüketimi (en çok yakandan en aza)");
-  cx.fillStyle="#000";cx.font="bold 15px "+FONT;cx.textAlign="left";cx.textBaseline="top";
-  cx.fillText("Toplam tutar: "+fmt(D.st.tl)+" ₺   ·   Toplam litre: "+fmt(D.st.litre)+" L   ·   Yol: "+fmtInt(D.st.km)+" km   ·   Alım: "+fmtInt(D.st.count)+"   ·   Ort. litre fiyatı: "+fmt(D.st.tlPerL)+" ₺/L",M,y);
-  y+=30;
-  var DH=48,cw=130,aw=100,nw=110,vw=Math.min(72,Math.floor((W-2*M-cw-aw-nw)/n)),vs=vw<56?12:15;
+  cx.fillStyle="#000";cx.font="bold 23px "+FONT;cx.textAlign="left";cx.textBaseline="top";
+  cx.fillText("Toplam tutar: "+fmt(D.st.tl)+" ₺   ·   Toplam litre: "+fmt(D.st.litre)+" L   ·   Yol: "+fmtInt(D.st.km)+" km",M,y);
+  cx.fillText("Alım: "+fmtInt(D.st.count)+"   ·   Ort. litre fiyatı: "+fmt(D.st.tlPerL)+" ₺/L",M,y+30);
+  y+=70;
+  var DH=56,cw=130,aw=100,nw=110,vw=Math.min(72,Math.floor((W-2*M-cw-aw-nw)/n)),vs=Math.min(23,Math.floor(vw/2.2));
   function hdr1(){
     var x=M;cell(x,cw,"");x+=cw;cell(x,aw,"Ortalama",{bold:true,size:13});x+=aw;
     for(var i=0;i<n;i++){cell(x,vw,"");x+=vw}
@@ -806,12 +807,12 @@ function reportPages(month){
   rows.forEach(function(r){
     if(y+DH>H-M){newPage();hdr1()}
     var x=M,h=DH;cell(x,cw,pid(r.plate),{h:h,bold:true,align:"left",bg:"#f2f2f2"});x+=cw;
-    cell(x,aw,fmt(r.avg,2),{h:h,bold:true,color:"#b00000"});x+=aw;
+    cell(x,aw,fmt(r.avg,2),{h:h,bold:true,color:"#b00000",size:23});x+=aw;
     for(var i=0;i<n;i++){
       if(i<r.vals.length)cell(x,vw,fmt(r.vals[i],2),{h:h,bg:"#ffff99",bold:true,size:vs,top:r.days[i]});else cell(x,vw,"",{h:h});
       x+=vw;
     }
-    cell(x,nw,String(r.count),{h:h,bold:true});y+=DH;
+    cell(x,nw,String(r.count),{h:h,bold:true,size:23});y+=DH;
   });
   y+=30;
   title("Araçların aylık yakıt ortalaması (1 km'de litre), son "+D.months.length+" ay");
@@ -829,7 +830,7 @@ function reportPages(month){
   r2.forEach(function(r){
     if(y+RH>H-M){newPage();hdr2()}
     var x=M;cell(x,cw,pid(r.plate),{bold:true,align:"left",bg:"#f2f2f2"});x+=cw;
-    ms.forEach(function(k){cell(x,mw,r.pm[k]!=null?fmt(r.pm[k],2):"",{bold:true,bg:k===month?"#eef3ff":"#fff"});x+=mw});y+=RH;
+    ms.forEach(function(k){cell(x,mw,r.pm[k]!=null?fmt(r.pm[k],2):"",{bold:true,size:23,bg:k===month?"#eef3ff":"#fff"});x+=mw});y+=RH;
   });
   y+=16;
   if(y+30>H-M)newPage();
