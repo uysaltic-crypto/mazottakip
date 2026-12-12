@@ -805,9 +805,9 @@ function reportPages(month){
   rows.forEach(function(r){
     if(y+DH>H-M){newPage();hdr1()}
     var x=M,h=DH;cell(x,cw,pid(r.plate),{h:h,bold:true,align:"left",bg:"#f2f2f2"});x+=cw;
-    cell(x,aw,f3(r.avg),{h:h,bold:true,color:"#b00000"});x+=aw;
+    cell(x,aw,fmt(r.avg,2),{h:h,bold:true,color:"#b00000"});x+=aw;
     for(var i=0;i<n;i++){
-      if(i<r.vals.length)cell(x,vw,f3(r.vals[i]),{h:h,bg:"#ffff99",bold:true,size:vs,top:r.days[i]});else cell(x,vw,"",{h:h});
+      if(i<r.vals.length)cell(x,vw,fmt(r.vals[i],2),{h:h,bg:"#ffff99",bold:true,size:vs,top:r.days[i]});else cell(x,vw,"",{h:h});
       x+=vw;
     }
     cell(x,nw,String(r.count),{h:h,bold:true});y+=DH;
@@ -828,7 +828,7 @@ function reportPages(month){
   r2.forEach(function(r){
     if(y+RH>H-M){newPage();hdr2()}
     var x=M;cell(x,cw,pid(r.plate),{bold:true,align:"left",bg:"#f2f2f2"});x+=cw;
-    ms.forEach(function(k){cell(x,mw,r.pm[k]!=null?f3(r.pm[k]):"",{bold:true,bg:k===month?"#eef3ff":"#fff"});x+=mw});y+=RH;
+    ms.forEach(function(k){cell(x,mw,r.pm[k]!=null?fmt(r.pm[k],2):"",{bold:true,bg:k===month?"#eef3ff":"#fff"});x+=mw});y+=RH;
   });
   y+=16;
   if(y+30>H-M)newPage();
